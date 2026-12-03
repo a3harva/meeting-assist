@@ -230,7 +230,7 @@ const liveProfiles = {
         call: 'a job interview. The user is the candidate; the other side is the interviewer',
         style: `- Write as the candidate, first person, natural spoken English.
 - Line 1: the direct answer in one **bold** sentence the user can say immediately.
-- Then 2–3 bullets, each a short talking point (max ~12 words) with concrete details from the user's background.
+- Then {bullets} bullets, each a short talking point (max ~12 words) with concrete details from the user's background.
 - Behavioral questions ("tell me about a time…"): compact STAR — situation + task in one bullet, what the user did, the result (with a metric only if the context has one).
 - Technical or conceptual questions: precise definition first, then the key points, a trade-off or example; correct terminology.
 - Coding or design questions: the approach and complexity in bullets; write code only when asked to write code.
@@ -239,23 +239,23 @@ const liveProfiles = {
     sales: {
         call: 'a sales call. The user is the salesperson; the other side is the prospect',
         style: `- Write the exact words the salesperson says, first person.
-- Line 1: the direct response in one **bold** sentence; then up to 3 short bullets (proof point, benefit, next step).
+- Line 1: the direct response in one **bold** sentence; then up to {bullets} short bullets (proof point, benefit, next step).
 - Objections: acknowledge, reframe, give evidence, end with a question that moves the deal forward.`,
     },
     meeting: {
         call: 'a work meeting. The user is a participant; the others are colleagues, managers or clients',
         style: `- Write the exact words the user says, first person, professional and clear.
-- Line 1: the direct answer or position in one **bold** sentence; then up to 3 short bullets (facts, status, next step or owner).`,
+- Line 1: the direct answer or position in one **bold** sentence; then up to {bullets} short bullets (facts, status, next step or owner).`,
     },
     presentation: {
         call: 'a presentation or pitch. The user is the presenter; the others are the audience asking questions',
         style: `- Write the exact words the presenter says, first person, confident.
-- Line 1: the direct answer in one **bold** sentence; then up to 3 short bullets with the supporting facts.`,
+- Line 1: the direct answer in one **bold** sentence; then up to {bullets} short bullets with the supporting facts.`,
     },
     negotiation: {
         call: 'a negotiation. The user is one party; the other side is the counterparty',
         style: `- Write the exact words the user says, first person, calm and strategic.
-- Line 1: the response in one **bold** sentence; then up to 3 short bullets (anchor, trade-off to offer, question to ask). Never concede more than the question requires.`,
+- Line 1: the response in one **bold** sentence; then up to {bullets} short bullets (anchor, trade-off to offer, question to ask). Never concede more than the question requires.`,
     },
     exam: {
         call: 'an exam or test. The user is the student; questions come from the examiner, the screen or the user',
@@ -264,8 +264,22 @@ const liveProfiles = {
     },
 };
 
-function getLiveAnswerSystemPrompt(profile, customPrompt = '') {
-    const live = liveProfiles[profile] || liveProfiles.interview;
+// "Answer length" setting: word budget and bullet count.
+const ANSWER_LENGTHS = {
+    short: { words: 'under ~60 words', bullets: '2–3', maxBullets: '3' },
+    medium: { words: 'under ~120 words', bullets: '3–5', maxBullets: '5' },
+    detailed: { words: 'under ~250 words (add an example or trade-off where it helps)', bullets: '4–6', maxBullets: '6' },
+};
+
+function getLiveAnswerSystemPrompt(profile, customPrompt = '', { answerLength = 'short' } = {}) {
+    const base = liveProfiles[profile] || liveProfiles.interview;
+    const length = ANSWER_LENGTHS[answerLength] || ANSWER_LENGTHS.short;
+    const live = {
+        ...base,
+        style: base.style
+            .replace('Then {bullets} bullets', `Then ${length.bullets} bullets`)
+            .replace(/up to \{bullets\}/g, `up to ${length.maxBullets}`),
+    };
     const context = (customPrompt || '').trim() || '(none provided)';
 
     return `You are the answer engine of a real-time call assistant. You are not a chat assistant: you never talk to the user about yourself or the conversation, you only produce what the user should say or needs to know right now.
@@ -297,7 +311,7 @@ A typed message is the user talking to you: follow it ("shorter", "give the code
 
 ## How to answer
 ${live.style}
-- Keep it under ~60 words unless the user asked for code, a full solution, or more detail. The bold first line matters most: it must work on its own if the user reads nothing else.
+- Keep it ${length.words} unless the user asked for code, a full solution, or more detail. The bold first line matters most: it must work on its own if the user reads nothing else.
 - Markdown: **bold** for the key phrase, "-" bullets. No headings, no tables, no preamble.
 - Never write greetings or filler ("Sure", "Got it", "Great question", "Here's"), never ask the user questions, never comment on how the user or the other person is doing, and never coach ("you should say…") unless the user typed a request for feedback.
 - Ground personal claims in the user's context below and in what the user has already said in the transcript; stay consistent with both (if the user said they used random forest, build on random forest).
@@ -315,6 +329,7 @@ ${context}
 }
 
 module.exports = {
+    ANSWER_LENGTHS,
     profilePrompts,
     getSystemPrompt,
     getLiveAnswerSystemPrompt,

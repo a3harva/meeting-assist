@@ -92,10 +92,15 @@ function setupStorageIpcHandlers() {
         }
     });
 
+    ipcMain.handle('storage:get-speed-presets', async () => {
+        const { SPEED_PRESETS, DEFAULT_PRESET } = require('./settings');
+        return { success: true, data: { presets: SPEED_PRESETS, defaultPreset: DEFAULT_PRESET } };
+    });
+
     ipcMain.handle('storage:update-config', async (event, key, value) => {
         try {
-            storage.updateConfig(key, value);
-            return { success: true };
+            if (typeof key !== 'string' || !key) throw new Error('Invalid setting key');
+            return { success: true, data: storage.updateConfig(key, value) };
         } catch (error) {
             console.error('Error updating config:', error);
             return { success: false, error: error.message };

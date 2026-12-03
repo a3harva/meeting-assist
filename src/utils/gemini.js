@@ -41,7 +41,6 @@ let messageBuffer = '';
 let pendingTranscription = '';
 
 const GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
-const DEFAULT_SCREENSHOT_PROMPT = 'Help me with what is on this screen.';
 
 // Reconnection variables
 let isUserClosing = false;
@@ -55,7 +54,7 @@ const RECONNECT_BUDGET_RESET_MS = 60000;
 const LIVE_SETUP_TIMEOUT_MS = 10000;
 // After goAway the old session keeps this long to deliver transcripts for audio it already has.
 const RETIRED_SESSION_DRAIN_MS = 3000;
-const DEFAULT_VAD_SILENCE_MS = 300;
+const DEFAULT_VAD_SILENCE_MS = 200;
 
 // When DeepSeek writes the answers, Gemini Live only transcribes; this keeps it from producing audio replies.
 const LISTENER_SYSTEM_INSTRUCTION = 'You are a silent listener on a phone call. Never speak, never respond, never produce audio. Only listen.';
@@ -247,9 +246,27 @@ async function getStoredSetting(key, defaultValue) {
     return defaultValue;
 }
 
-// Answers go to DeepSeek when DS_API_KEY is set; otherwise Gemini Live answers itself.
 function hasDeepSeekKey() {
     return getDeepSeekApiKey() !== '';
+}
+
+// DeepSeek answers when DS_API_KEY is set and the "Answer engine" setting is DeepSeek; otherwise Gemini Live
+// answers by voice.
+function useDeepSeek() {
+    return hasDeepSeekKey() && getConfig().answerEngine !== 'gemini';
+}
+
+// Answer-pipeline settings from "Speed & Answers", read for every answer so changes apply immediately.
+function answerSettings() {
+    const config = getConfig();
+    return {
+        transcriptWindowMs: config.contextMinutes * 60 * 1000,
+        answersShown: config.previousAnswers,
+        temperature: config.temperature,
+        firstTokenTimeoutMs: config.firstTokenTimeoutSec * 1000,
+        thinking: config.deepseekThinking === true,
+        stayQuiet: config.stayQuietOnFiller !== false,
+    };
 }
 
 // Keeps the newest messages that fit in maxChars; the newest message is always kept.
@@ -321,25 +338,26 @@ const answerPipeline = createAnswerPipeline({
     getSystemPrompt: () => currentAnswerPrompt || currentSystemPrompt || 'You are a helpful assistant.',
     getDeepSeekKey: () => getDeepSeekApiKey(),
     getDeepSeekModel: () => getConfig().deepseekModel || 'deepseek-flash',
-    hasGeminiKey: () => Boolean(getApiKey()),
+    hasGeminiKey: () => Boolean(getApiKey()) && getConfig().geminiFallback !== false,
+    getSettings: answerSettings,
     geminiFallback: answerWithGeminiFallback,
     imageFallback: (base64Data, prompt) => sendImageToGeminiHttp(base64Data, prompt),
     onTurnFinal: (question, answer, { previous } = {}) => saveConversationTurn(question, answer, previous || null),
     onScreenAnalysis: (prompt, answer, model) => saveScreenAnalysis(prompt, answer, model),
 });
 
-// Gemini's VAD reports speech start ~0.5 s before the transcript: pre-open the DeepSeek connection then, and let the
-// pipeline know speech resumed so a long follow-up fragment still merges into the same question.
+// Gemini's VAD reports speech start ~0.5 s before the transcript: pre-open the DeepSeek connection then
+// ("Pre-warm the connection" setting).
 setSpeechStartHook(() => {
-    if (hasDeepSeekKey()) answerPipeline.warmUp();
+    if (useDeepSeek() && getConfig().prewarmConnection !== false) answerPipeline.warmUp();
 });
 
-// Called for every transcript fragment. With a DeepSeek key the pipeline answers each fragment right away and
-// merges follow-up fragments of the same question.
+// Called for every transcript fragment. When DeepSeek answers, the pipeline decides on each fragment right away.
+// The session's mode is fixed when it starts (Gemini Live is configured for it).
 function appendTranscription(text) {
     pendingTranscription += text;
     sendToRenderer('pending-transcription', pendingTranscription);
-    if (hasDeepSeekKey()) {
+    if (sessionParams ? sessionParams.listenerMode : useDeepSeek()) {
         answerPipeline.addFragment(text);
     } else {
         // Only the Gemini-answers path pairs the transcript with Gemini's reply on generationComplete.
@@ -349,14 +367,14 @@ function appendTranscription(text) {
 
 // Answers a typed question with DeepSeek. Resolves to { success, text, model } or { success: false, error }.
 function sendToDeepSeek(transcription) {
-    if (!hasDeepSeekKey() || !transcription || transcription.trim() === '') {
+    if (!useDeepSeek() || !transcription || transcription.trim() === '') {
         return Promise.resolve({ success: false, error: 'Nothing to send' });
     }
     return answerPipeline.answerText(transcription).promise;
 }
 
 function sendImageToDeepSeek(base64Data, prompt) {
-    return answerPipeline.answerImage(base64Data, prompt || DEFAULT_SCREENSHOT_PROMPT);
+    return answerPipeline.answerImage(base64Data, prompt || getConfig().screenshotPrompt);
 }
 
 function getVadSilenceMs() {
@@ -366,6 +384,10 @@ function getVadSilenceMs() {
     return Math.min(2000, Math.max(100, Math.round(value)));
 }
 
+function getEndOfSpeechSensitivity() {
+    return getConfig().endOfSpeechSensitivity === 'low' ? 'END_SENSITIVITY_LOW' : 'END_SENSITIVITY_HIGH';
+}
+
 function buildLiveConfig(params, handle) {
     const config = {
         responseModalities: [Modality.AUDIO],
@@ -373,7 +395,7 @@ function buildLiveConfig(params, handle) {
         realtimeInputConfig: {
             automaticActivityDetection: {
                 disabled: false,
-                endOfSpeechSensitivity: 'END_SENSITIVITY_HIGH',
+                endOfSpeechSensitivity: getEndOfSpeechSensitivity(),
                 silenceDurationMs: getVadSilenceMs(),
                 prefixPaddingMs: 20,
             },
@@ -739,7 +761,7 @@ async function initializeGeminiSession(apiKey, customPrompt = '', profile = 'int
     }
     if (global.geminiSessionRef) global.geminiSessionRef.current = null;
 
-    const listenerMode = hasDeepSeekKey();
+    const listenerMode = useDeepSeek();
 
     // Tools only matter when Gemini answers; skip the renderer round trip otherwise.
     const tools = listenerMode ? [] : await getEnabledTools();
@@ -747,7 +769,7 @@ async function initializeGeminiSession(apiKey, customPrompt = '', profile = 'int
 
     const systemPrompt = getSystemPrompt(profile, customPrompt, googleSearchEnabled);
     currentSystemPrompt = systemPrompt; // Gemini answers with this when there is no DeepSeek key
-    currentAnswerPrompt = getLiveAnswerSystemPrompt(profile, customPrompt);
+    currentAnswerPrompt = getLiveAnswerSystemPrompt(profile, customPrompt, { answerLength: getConfig().answerLength });
 
     // Store params for reconnection
     sessionParams = {
@@ -1151,7 +1173,9 @@ function setupGeminiIpcHandlers(geminiSessionRef) {
 
             process.stdout.write('!');
 
-            const result = hasDeepSeekKey() ? await sendImageToDeepSeek(data, prompt) : await sendImageToGeminiHttp(data, prompt);
+            // The screenshot prompt is a Speed & Answers setting unless the caller passes its own.
+            const finalPrompt = typeof prompt === 'string' && prompt.trim() ? prompt.trim() : getConfig().screenshotPrompt;
+            const result = useDeepSeek() ? await sendImageToDeepSeek(data, finalPrompt) : await sendImageToGeminiHttp(data, finalPrompt);
             return result;
         } catch (error) {
             console.error('Error sending image:', error);
@@ -1164,8 +1188,8 @@ function setupGeminiIpcHandlers(geminiSessionRef) {
             return { success: false, error: 'Invalid text message' };
         }
 
-        // With a DeepSeek key only DeepSeek answers; sending the text to Gemini Live too would start a wasted turn.
-        if (hasDeepSeekKey()) {
+        // When DeepSeek answers, only DeepSeek gets the text; sending it to Gemini Live too would start a wasted turn.
+        if (useDeepSeek()) {
             console.log('Sending text message to DeepSeek');
             sendToDeepSeek(text.trim());
             return { success: true };
@@ -1191,8 +1215,8 @@ function setupGeminiIpcHandlers(geminiSessionRef) {
         if (!transcription) {
             return { success: false, error: 'Nothing transcribed yet' };
         }
-        if (!hasDeepSeekKey()) {
-            return { success: false, error: 'DS_API_KEY is not set in .env' };
+        if (!useDeepSeek()) {
+            return { success: false, error: hasDeepSeekKey() ? 'Answer now needs DeepSeek as the answer engine' : 'DS_API_KEY is not set in .env' };
         }
 
         pendingTranscription = '';

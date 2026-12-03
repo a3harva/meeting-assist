@@ -2,6 +2,7 @@ import { html, css, LitElement } from '../../assets/lit-core-2.7.4.min.js';
 import { MainView } from '../views/MainView.js';
 import { CustomizeView } from '../views/CustomizeView.js';
 import { HelpView } from '../views/HelpView.js';
+import { SpeedView } from '../views/SpeedView.js';
 import { HistoryView } from '../views/HistoryView.js';
 import { AssistantView } from '../views/AssistantView.js';
 import { OnboardingView } from '../views/OnboardingView.js';
@@ -640,6 +641,9 @@ export class MeetingAssistApp extends LitElement {
                     ></ai-customize-view>
                 `;
 
+            case 'speed':
+                return html`<speed-view></speed-view>`;
+
             case 'customize':
                 return html`
                     <customize-view
@@ -710,6 +714,17 @@ export class MeetingAssistApp extends LitElement {
                         stroke-width="2"
                         d="M13 3v7h6l-8 11v-7H5z"
                     />
+                </svg>`,
+            },
+            {
+                id: 'speed',
+                label: 'Speed & Answers',
+                icon: html`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                    <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+                        <path d="M3.34 19a10 10 0 1 1 17.32 0" />
+                        <path d="M12 14l4-4" />
+                        <path d="M12 14h.01" />
+                    </g>
                 </svg>`,
             },
             {
