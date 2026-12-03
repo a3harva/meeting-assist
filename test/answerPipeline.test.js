@@ -427,3 +427,63 @@ test('Gemini fallback that hangs is cut off by the overall deadline', async () =
     assert.equal(t.statuses().at(-1), 'Error: Gemini fallback timed out');
     assert.equal(t.turns[0].answer, '[no answer: Gemini fallback timed out]');
 });
+
+function sseReasoning(text) {
+    return `data: ${JSON.stringify({ choices: [{ delta: { reasoning_content: text } }] })}\n\n`;
+}
+
+test('per-answer settings: temperature, context window and previous answers come from getSettings', async () => {
+    let current = { temperature: 0.9, answersShown: 0, transcriptWindowMs: 60000 };
+    const t = setup((call, i) => answerScript([`A${i}`]), { getSettings: () => current });
+    await t.pipeline.addFragment('old line').promise;
+    t.advance(120000);
+    await t.pipeline.addFragment('Second question?').promise;
+
+    const body = t.calls[1].body;
+    assert.equal(body.temperature, 0.9);
+    const user = lastUserMessage(t.calls[1]);
+    assert.doesNotMatch(user, /old line/);
+    assert.match(user, /<answers_shown>\n\(none\)\n<\/answers_shown>/);
+
+    current = { temperature: 0.2, answersShown: 3, transcriptWindowMs: 600000 };
+    t.advance(1000);
+    await t.pipeline.addFragment('Third question?').promise;
+    assert.equal(t.calls[2].body.temperature, 0.2);
+    assert.match(lastUserMessage(t.calls[2]), /old line/);
+    assert.match(lastUserMessage(t.calls[2]), /<answers_shown>\n\[00:00\] A0/);
+});
+
+test('stay quiet off: speech fragments are always answered', async () => {
+    const t = setup(() => answerScript(['ok']), { getSettings: () => ({ stayQuiet: false }) });
+    await t.pipeline.addFragment('Okay.').promise;
+    const user = lastUserMessage(t.calls[0]);
+    assert.match(user, /Respond to it with the most useful thing to say\. Do not reply \[\[WAIT\]\]\./);
+    assert.doesNotMatch(user, /or reply \[\[WAIT\]\]/);
+});
+
+test('DeepSeek thinking: enabled in the request, reasoning keeps the first-word timer from firing', async () => {
+    const t = setup(
+        () => ({
+            chunks: [
+                { delay: 1, text: sseReasoning('Let me think') },
+                { delay: 120, text: sseReasoning(' more') },
+                { delay: 1, text: sse('Answer') },
+                { delay: 1, text: DONE },
+            ],
+        }),
+        { firstTokenTimeoutMs: 60, getSettings: () => ({ thinking: true }) }
+    );
+    const result = await t.pipeline.addFragment('Hard question?').promise;
+    assert.deepEqual(t.calls[0].body.thinking, { type: 'enabled' });
+    assert.equal(t.calls.length, 1);
+    assert.equal(result.text, 'Answer');
+    assert.ok(t.statuses().includes('Thinking…'));
+    assert.deepEqual(t.rendered(), [['new-response', 'Answer']]);
+});
+
+test('thinking off by default', async () => {
+    const t = setup(() => answerScript(['ok']));
+    await t.pipeline.addFragment('Q?').promise;
+    assert.deepEqual(t.calls[0].body.thinking, { type: 'disabled' });
+    assert.equal(t.calls[0].body.temperature, 0.4);
+});

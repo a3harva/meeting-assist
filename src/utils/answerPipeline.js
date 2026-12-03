@@ -72,10 +72,14 @@ function createAnswerPipeline(deps) {
         imageFallback = null,
         onTurnFinal = () => undefined,
         onScreenAnalysis = () => {},
+        // Per-answer overrides of DEFAULTS (Speed & Answers settings), read when each answer starts.
+        getSettings = () => ({}),
         ...options
     } = deps;
     const cfg = { ...DEFAULTS, ...options };
     const WAIT = cfg.waitToken;
+    // Settings for one answer: the defaults plus the user's current Speed & Answers settings.
+    const jobConfig = () => ({ ...cfg, ...(getSettings() || {}) });
 
     let sessionStartedAt = now();
     let fragments = []; // { at, text } for the whole session (trimmed to the context window when sent)
@@ -125,21 +129,22 @@ function createAnswerPipeline(deps) {
     // ── Request context ──
 
     function contextBlock(job) {
-        const cutoff = now() - cfg.transcriptWindowMs;
+        const c = job.cfg;
+        const cutoff = now() - c.transcriptWindowMs;
         const lines = [];
         let chars = 0;
         for (let i = job.coverEnd - 1; i >= 0; i--) {
             const f = fragments[i];
             if (f.at < cutoff && lines.length > 0) break;
             const line = `[${formatClock(f.at - sessionStartedAt)}]${i >= job.newFrom ? ' NEW' : ''} ${f.text.trim()}`;
-            if (chars + line.length > cfg.transcriptMaxChars && lines.length > 0) break;
+            if (chars + line.length > c.transcriptMaxChars && lines.length > 0) break;
             chars += line.length + 1;
             lines.unshift(line);
         }
         const answers = shown
-            .slice(-cfg.answersShown)
+            .slice(c.answersShown > 0 ? -c.answersShown : shown.length)
             .map(a => {
-                const text = a.text.length > cfg.answerShownMaxChars ? `${a.text.slice(0, cfg.answerShownMaxChars)}…` : a.text;
+                const text = a.text.length > c.answerShownMaxChars ? `${a.text.slice(0, c.answerShownMaxChars)}…` : a.text;
                 return `[${formatClock(a.at - sessionStartedAt)}] ${text}`;
             })
             .join('\n\n');
@@ -149,7 +154,9 @@ function createAnswerPipeline(deps) {
     function instructionFor(job) {
         switch (job.origin) {
             case 'fragment':
-                return 'Trigger: new speech (the NEW lines). Answer the question it asks or completes, or reply ' + WAIT + '.';
+                return job.cfg.stayQuiet
+                    ? 'Trigger: new speech (the NEW lines). Answer the question it asks or completes, or reply ' + WAIT + '.'
+                    : `Trigger: new speech (the NEW lines). Respond to it with the most useful thing to say. Do not reply ${WAIT}.`;
             case 'manual':
                 return `Trigger: the user pressed "Answer now" for this speech:\n"${job.question}"\nAnswer the question in it now, even if it is incomplete. Do not reply ${WAIT}.`;
             case 'text':
@@ -197,11 +204,11 @@ function createAnswerPipeline(deps) {
         job.controller.signal.addEventListener('abort', onJobAbort, { once: true });
         const firstTokenTimer = setTimeout(
             () => failWith(new PipelineError('DeepSeek is not responding', { kind: 'timeout', retryable: true })),
-            cfg.firstTokenTimeoutMs
+            job.cfg.firstTokenTimeoutMs
         );
         const overallTimer = setTimeout(
             () => failWith(new PipelineError('DeepSeek answer timed out', { kind: 'timeout', retryable: true })),
-            cfg.overallTimeoutMs
+            job.cfg.overallTimeoutMs
         );
         const startedAt = now();
         let reader = null;
@@ -224,9 +231,9 @@ function createAnswerPipeline(deps) {
                         model,
                         messages,
                         stream: true,
-                        temperature: cfg.temperature,
-                        max_tokens: cfg.maxTokens,
-                        thinking: { type: 'disabled' },
+                        temperature: job.cfg.temperature,
+                        max_tokens: job.cfg.maxTokens,
+                        thinking: { type: job.cfg.thinking ? 'enabled' : 'disabled' },
                     }),
                     signal: attemptCtl.signal,
                 });
@@ -251,6 +258,7 @@ function createAnswerPipeline(deps) {
             let pendingLine = '';
             let finishReason = null;
             let gotToken = false;
+            let thinking = false;
 
             while (true) {
                 let read;
@@ -278,6 +286,16 @@ function createAnswerPipeline(deps) {
                         continue;
                     }
                     finishReason = json.choices?.[0]?.finish_reason || finishReason;
+                    // With DeepSeek thinking on, reasoning streams before the answer: it counts as progress, not as text.
+                    if (json.choices?.[0]?.delta?.reasoning_content && !gotToken) {
+                        if (!thinking) {
+                            thinking = true;
+                            clearTimeout(firstTokenTimer);
+                            setStatus(job, 'Thinking…');
+                            logEvent(`${prefix}.thinking`, { jobId: job.id, attempt, ms: now() - startedAt });
+                        }
+                        continue;
+                    }
                     const token = json.choices?.[0]?.delta?.content || '';
                     if (!token) continue;
                     if (!gotToken) {
@@ -312,7 +330,7 @@ function createAnswerPipeline(deps) {
         const ctl = new AbortController();
         const onJobAbort = () => ctl.abort(job.controller.signal.reason);
         job.controller.signal.addEventListener('abort', onJobAbort, { once: true });
-        const timer = setTimeout(() => ctl.abort(new Error('Gemini fallback timed out')), cfg.overallTimeoutMs);
+        const timer = setTimeout(() => ctl.abort(new Error('Gemini fallback timed out')), job.cfg.overallTimeoutMs);
         const explain = err => {
             if (job.controller.signal.aborted) return abortedError(job);
             if (ctl.signal.aborted) return new PipelineError('Gemini fallback timed out', { kind: 'timeout' });
@@ -355,6 +373,7 @@ function createAnswerPipeline(deps) {
             reuseCardId: null,
             text: '',
             done: false,
+            cfg: jobConfig(),
             newFrom: seenUpTo, // first transcript line marked NEW
             coverEnd: fragments.length, // transcript lines this request saw
             promise: null,

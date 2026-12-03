@@ -82,7 +82,22 @@ Grant screen recording and microphone permissions when asked.
 3. Move the overlay where you want it and let the call run.
 4. Use **Answer now** to force an answer to what was just heard, type in the input box to ask something directly, or press the screenshot shortcut to ask about your screen.
 
-On the Home page, **Transcription → Pause before answering** sets how long a pause ends an utterance (default 300 ms). Lower is faster; questions split by a pause are still answered as one.
+### Speed & Answers
+
+All speed and answer settings are on one page, **Speed & Answers** in the sidebar, and save as you change them.
+
+- **Speed profile:** pick **Fastest**, **Balanced** (default) or **Careful** to fill in the four speed settings below. Changing any of them selects **Custom**, which keeps your own values when you try another preset.
+
+    | Preset   | Pause before answering | End-of-speech sensitivity | Answer length | DeepSeek thinking |
+    | -------- | ---------------------- | ------------------------- | ------------- | ----------------- |
+    | Fastest  | 150 ms                 | High                      | Short         | Off               |
+    | Balanced | 200 ms                 | High                      | Short         | Off               |
+    | Careful  | 400 ms                 | Low                       | Medium        | Off               |
+
+- **Answers:** answer engine (DeepSeek or Gemini Live by voice), stay quiet on filler and your own voice, pre-warm the connection, fall back to Gemini when DeepSeek fails, conversation context, previous answers included, temperature, first-word timeout.
+- **Models, screenshot prompt and call recording** are on the same page.
+
+Settings marked "next session" (pause, sensitivity, answer length, answer engine, Gemini Live model, recording) apply when you next press Start Session; the rest apply to the next answer.
 
 ## Keyboard shortcuts
 
@@ -130,6 +145,7 @@ src/index.js                 Electron main process: .env, data folder, app log
 src/storage.js               Data folder, settings, credentials, history
 src/utils/gemini.js          Gemini Live session, reconnects, IPC handlers
 src/utils/answerPipeline.js  DeepSeek answer engine (wait/answer, retries, fallback)
+src/settings.js              Speed & Answers settings: schema, validation, presets
 src/utils/prompts.js         Live answer prompt and per-profile prompts
 src/utils/callRecorder.js    Call audio to WAV
 src/utils/transportLogger.js Per-session event log

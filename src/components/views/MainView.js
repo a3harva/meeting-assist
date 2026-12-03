@@ -1,14 +1,5 @@
 import { html, css, LitElement } from '../../assets/lit-core-2.7.4.min.js';
 
-const VAD_SILENCE_MIN_MS = 100;
-const VAD_SILENCE_MAX_MS = 2000;
-const VAD_SILENCE_STEP_MS = 50;
-
-function clampVadSilenceMs(value) {
-    const stepped = Math.round(Number(value) / VAD_SILENCE_STEP_MS) * VAD_SILENCE_STEP_MS;
-    return Math.min(VAD_SILENCE_MAX_MS, Math.max(VAD_SILENCE_MIN_MS, stepped));
-}
-
 export class MainView extends LitElement {
     static styles = css`
         * {
@@ -280,9 +271,6 @@ export class MainView extends LitElement {
         isInitializing: { type: Boolean },
         // Internal state
         _geminiKey: { state: true },
-        _geminiLiveModel: { state: true },
-        _vadSilenceMs: { state: true },
-        _deepseekModel: { state: true },
         _keyError: { state: true },
     };
 
@@ -295,9 +283,6 @@ export class MainView extends LitElement {
         this.isInitializing = false;
 
         this._geminiKey = '';
-        this._geminiLiveModel = 'gemini-4-live';
-        this._vadSilenceMs = 300;
-        this._deepseekModel = 'deepseek-flash';
         this._keyError = false;
 
         this._animId = null;
@@ -311,14 +296,8 @@ export class MainView extends LitElement {
 
     async _loadFromStorage() {
         try {
-            const config = await meetingAssist.storage.getConfig();
-
             // Load keys
             this._geminiKey = (await meetingAssist.storage.getApiKey().catch(() => '')) || '';
-            this._geminiLiveModel = config.geminiLiveModel || 'gemini-4-live';
-            this._vadSilenceMs =
-                config.vadSilenceMs != null && Number.isFinite(Number(config.vadSilenceMs)) ? clampVadSilenceMs(config.vadSilenceMs) : 300;
-            this._deepseekModel = config.deepseekModel || 'deepseek-flash';
 
             this.requestUpdate();
         } catch (e) {
@@ -448,29 +427,6 @@ export class MainView extends LitElement {
         this.requestUpdate();
     }
 
-    async _saveGeminiLiveModel(val) {
-        this._geminiLiveModel = val;
-        await meetingAssist.storage.updateConfig('geminiLiveModel', val);
-        this.requestUpdate();
-    }
-
-    async _saveVadSilenceMs(val) {
-        const parsed = Number(val);
-        if (val === '' || !Number.isFinite(parsed)) {
-            this.requestUpdate();
-            return;
-        }
-        this._vadSilenceMs = clampVadSilenceMs(parsed);
-        await meetingAssist.storage.updateConfig('vadSilenceMs', this._vadSilenceMs);
-        this.requestUpdate();
-    }
-
-    async _saveDeepSeekModel(val) {
-        this._deepseekModel = val;
-        await meetingAssist.storage.updateConfig('deepseekModel', val);
-        this.requestUpdate();
-    }
-
     _handleProfileChange(e) {
         this.onProfileChange(e.target.value);
     }
@@ -597,43 +553,9 @@ export class MainView extends LitElement {
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label class="form-label">Gemini Live Model</label>
-                        <input type="text" .value=${this._geminiLiveModel} @input=${e => this._saveGeminiLiveModel(e.target.value)} />
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Pause before answering (ms)</label>
-                        <input
-                            type="number"
-                            min=${VAD_SILENCE_MIN_MS}
-                            max=${VAD_SILENCE_MAX_MS}
-                            step=${VAD_SILENCE_STEP_MS}
-                            .value=${String(this._vadSilenceMs)}
-                            @change=${e => this._saveVadSilenceMs(e.target.value)}
-                        />
-                        <div class="form-hint">Lower = faster answers. A question split by a pause is still answered as one.</div>
-                    </div>
-                </div>
-            </details>
-
-            <details class="config-section">
-                <summary class="config-summary">
-                    <span class="config-summary-text">
-                        <span class="config-summary-title">AI responses</span>
-                        <span class="config-summary-description">DeepSeek model for spoken questions and screenshots</span>
-                    </span>
-                    ${this._renderConfigChevron()}
-                </summary>
-                <div class="config-content">
-                    <div class="form-group">
-                        <label class="form-label">DeepSeek Model</label>
-                        <input type="text" .value=${this._deepseekModel} @input=${e => this._saveDeepSeekModel(e.target.value)} />
-                    </div>
-
                     <div class="config-note">
                         Spoken questions and screenshots are answered by DeepSeek when DS_API_KEY is set (in the .env file when running from source,
-                        or in the environment). Without it, Gemini Live answers instead and screenshots go to Gemini.
+                        or in the environment). Models, the pause before answering and the speed presets are on the Speed &amp; Answers page.
                     </div>
                 </div>
             </details>

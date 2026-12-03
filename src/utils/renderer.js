@@ -30,8 +30,13 @@ const storage = {
     async setConfig(config) {
         return ipcRenderer.invoke('storage:set-config', config);
     },
+    // Resolves to { success, data: savedConfig } or { success: false, error }.
     async updateConfig(key, value) {
         return ipcRenderer.invoke('storage:update-config', key, value);
+    },
+    async getSpeedPresets() {
+        const result = await ipcRenderer.invoke('storage:get-speed-presets');
+        return result.success ? result.data : { presets: {}, defaultPreset: 'balanced' };
     },
 
     // Credentials
@@ -501,12 +506,6 @@ async function captureScreenshot(imageQuality = 'medium', isManual = false) {
     );
 }
 
-// Sent with every screenshot (the answer engine's system prompt holds the format rules).
-const MANUAL_SCREENSHOT_PROMPT = `Answer what is on this screen, completely and directly.
-- Coding problem: the approach in a few bullets, then the complete code, then anything else I need to know.
-- Multiple-choice question: the correct option first, then a one-line reason.
-- Anything else: the direct answer first, then the key details.`;
-
 async function captureManualScreenshot(imageQuality = null) {
     console.log('Manual screenshot triggered');
     const quality = imageQuality || currentImageQuality;
@@ -592,7 +591,7 @@ async function captureManualScreenshot(imageQuality = null) {
                 // Send image with prompt to HTTP API (response streams via IPC events)
                 const result = await ipcRenderer.invoke('send-image-content', {
                     data: base64data,
-                    prompt: MANUAL_SCREENSHOT_PROMPT,
+                    // The main process adds the screenshot prompt from Speed & Answers settings.
                 });
 
                 if (result.success) {

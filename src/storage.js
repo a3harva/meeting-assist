@@ -1,20 +1,17 @@
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { settingDefaults, applySettingChange, migrateSpeedSettings, PRESET_KEYS } = require('./settings');
 
 const CONFIG_VERSION = 1;
 
 // Default values
+// Speed & answer settings (models, pause, presets, ...) are defined in settings.js.
 const DEFAULT_CONFIG = {
     configVersion: CONFIG_VERSION,
     onboarded: false,
     layout: 'normal',
-    geminiLiveModel: 'gemini-4-live',
-    deepseekModel: 'deepseek-flash',
-    // Gemini Live end-of-speech silence (ms) before a transcript is finalized.
-    vadSilenceMs: 300,
-    // Save the call audio to <data>/recordings as WAV (one file per session and channel).
-    saveCallAudio: true,
+    ...settingDefaults(),
 };
 
 const DEFAULT_CREDENTIALS = {
@@ -198,24 +195,32 @@ function getConfig() {
     const saved = readJsonFile(getConfigPath(), {});
     const config = { ...DEFAULT_CONFIG, ...saved };
 
-    if (migrateConfigModels(config)) {
+    const migratedSpeed = migrateSpeedSettings(saved, config);
+    if (migrateConfigModels(config) || migratedSpeed) {
         writeJsonFile(getConfigPath(), { ...config, configVersion: CONFIG_VERSION });
     }
 
     return config;
 }
 
+// Saves several values at once. Order matters for the preset rules: other settings first, then preset-controlled
+// values (which select Custom), then an explicit speedPreset, which wins.
 function setConfig(config) {
-    const current = getConfig();
-    const updated = { ...current, ...config, configVersion: CONFIG_VERSION };
+    let updated = getConfig();
+    const entries = Object.entries(config || {});
+    const rank = ([key]) => (key === 'speedPreset' ? 2 : PRESET_KEYS.includes(key) ? 1 : 0);
+    for (const [key, value] of entries.sort((a, b) => rank(a) - rank(b))) updated = applySettingChange(updated, key, value);
+    updated.configVersion = CONFIG_VERSION;
     migrateConfigModels(updated);
     return writeJsonFile(getConfigPath(), updated);
 }
 
+// Validates speed & answer settings and applies the preset rules (see settings.js). Throws on invalid values.
+// Returns the saved config so the UI can show preset changes.
 function updateConfig(key, value) {
-    const config = getConfig();
-    config[key] = value;
-    return writeJsonFile(getConfigPath(), config);
+    const updated = applySettingChange(getConfig(), key, value);
+    writeJsonFile(getConfigPath(), updated);
+    return updated;
 }
 
 // ============ CREDENTIALS ============
