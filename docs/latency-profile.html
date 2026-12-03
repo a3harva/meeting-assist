@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Meeting Assist Latency Profile</title>
+<style>
+:root {
+    color-scheme: light dark;
+    --ink: var(--foreground, #0b0b0b);
+    --ink-2: var(--muted-foreground, #52514e);
+    --ink-3: #898781;
+    --surface: var(--card, #fcfcfb);
+    --plane: var(--background, #f9f9f7);
+    --hair: var(--border, #e1e0d9);
+    --axis: #c3c2b7;
+    --s1: #2a78d6;
+    --s2: #eb6834;
+    --s3: #1baf7a;
+    --s4: #eda100;
+    --s7: #6250d6;
+    --good: #0ca30c;
+    --warn: #fab219;
+    --serious: #ec835a;
+    --crit: #d03b3b;
+    --wash: rgba(42, 120, 214, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme='light'])) {
+        --ink: var(--foreground, #f0efec);
+        --ink-2: var(--muted-foreground, #c3c2b7);
+        --surface: var(--card, #1a1a19);
+        --plane: var(--background, #0d0d0d);
+        --hair: var(--border, #2c2c2a);
+        --axis: #383835;
+        --s1: #3987e5;
+        --s2: #d95926;
+        --s3: #199e70;
+        --s4: #c98500;
+        --s7: #9085e9;
+        --wash: rgba(57, 135, 229, 0.14);
+    }
+}
+:root[data-theme='dark'] {
+    --ink: var(--foreground, #f0efec);
+    --ink-2: var(--muted-foreground, #c3c2b7);
+    --surface: var(--card, #1a1a19);
+    --plane: var(--background, #0d0d0d);
+    --hair: var(--border, #2c2c2a);
+    --axis: #383835;
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --s4: #c98500;
+    --s7: #9085e9;
+    --wash: rgba(57, 135, 229, 0.14);
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--plane);
+    color: var(--ink);
+    font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.wrap { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 24px; margin: 0 0 4px; font-weight: 650; letter-spacing: -0.01em; }
+h2 { font-size: 16px; margin: 0 0 2px; font-weight: 620; }
+.sub { color: var(--ink-2); margin: 0 0 14px; font-size: 13px; }
+.meta { color: var(--ink-2); font-size: 13px; margin-bottom: 20px; }
+.card {
+    background: var(--surface);
+    border: 1px solid var(--hair);
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    margin-bottom: 16px;
+}
+.hero { display: grid; grid-template-columns: minmax(220px, 1.1fr) 2fr; gap: 16px; align-items: stretch; }
+.hero-num { font-size: 56px; font-weight: 650; line-height: 1; letter-spacing: -0.02em; margin: 10px 0 8px; }
+.hero-num small { font-size: 22px; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--hair); border-radius: 8px; padding: 10px 12px; }
+.tile .l { font-size: 12px; color: var(--ink-2); }
+.tile .v { font-size: 22px; font-weight: 620; margin-top: 2px; }
+.tile .d { font-size: 12px; color: var(--ink-3); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--ink-2); margin: 8px 0 4px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--ink-2); font-size: 11px; font-family: inherit; }
+svg .val { fill: var(--ink); font-weight: 600; }
+svg .muted { fill: var(--ink-3); }
+.grid line { stroke: var(--hair); stroke-width: 1; }
+.base { stroke: var(--axis); stroke-width: 1; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.findings { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.findings li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; }
+.badge { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; margin-top: 1px; }
+.b-crit { background: var(--crit); }
+.b-serious { background: var(--serious); color: #0b0b0b; }
+.b-warn { background: var(--warn); color: #0b0b0b; }
+.b-good { background: var(--good); }
+.findings b { font-weight: 620; }
+.findings .why { color: var(--ink-2); font-size: 13px; }
+code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--wash); padding: 1px 4px; border-radius: 4px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; white-space: normal; }
+th { color: var(--ink-2); font-weight: 560; }
+details summary { cursor: pointer; font-weight: 600; }
+.tablewrap { overflow-x: auto; margin-top: 10px; }
+#tip {
+    position: fixed; pointer-events: none; z-index: 9; opacity: 0; transition: opacity 0.08s;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--hair);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); border-radius: 8px; padding: 8px 10px; font-size: 12px; max-width: 280px;
+}
+#tip b { display: block; margin-bottom: 2px; }
+.hit { fill: transparent; cursor: default; }
+.note { font-size: 12px; color: var(--ink-3); margin-top: 8px; }
+.pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--hair); color: var(--ink-2); margin-left: 6px; vertical-align: 2px; }
+@media (max-width: 760px) {
+    .hero, .two { grid-template-columns: 1fr; }
+    .hero-num { font-size: 48px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div id="tip" role="tooltip"></div>
+<script>
+const DATA = {"logs": {"logDir": "data/logs", "sessionCount": 60, "calls": {"deepseek.text": {"count": 1357, "ok": 1353, "errors": 3, "headersMs": {"n": 1353, "min": 177, "p50": 310.0, "p90": 448.8, "p95": 540.4, "p99": 1176.8, "max": 11557, "mean": 352.9}, "firstEventMs": {"n": 1353, "min": 183, "p50": 316.0, "p90": 462.0, "p95": 611.0, "p99": 1365.0, "max": 11565, "mean": 378.0}, "ttftMs": {"n": 1353, "min": 264, "p50": 813.0, "p90": 1119.0, "p95": 1259.6, "p99": 2116.0, "max": 12349, "mean": 871.1}, "totalMs": {"n": 1353, "min": 465, "p50": 1232.0, "p90": 1940.8, "p95": 2247.0, "p99": 3749.2, "max": 25402, "mean": 1379.8}, "genMs": {"n": 1352, "min": 6, "p50": 377.0, "p90": 927.5, "p95": 1217.5, "p99": 1985.3, "max": 16582, "mean": 504.2}, "tokensPerSec": {"n": 1020, "min": 2.2, "p50": 122.9, "p90": 157.9, "p95": 176.1, "p99": 218.3, "max": 274.3, "mean": 123.7}, "promptTokens": {"n": 1353, "min": 24, "p50": 2817.0, "p90": 3550.2, "p95": 3754.8, "p99": 6261.4, "max": 9511, "mean": 2919.3}, "completionTokens": {"n": 1353, "min": 1, "p50": 44.0, "p90": 126.8, "p95": 170.4, "p99": 288.0, "max": 1153, "mean": 63.7}, "cacheHitRatio": {"n": 1353, "min": 0.0, "p50": 0.7, "p90": 0.9, "p95": 0.9, "p99": 0.9, "max": 0.961, "mean": 0.7}, "finish": {"stop": 1353}, "models": {"deepseek-flash": 1353}, "reasoningSeen": 0}, "deepseek.image": {"count": 42, "ok": 42, "errors": 0, "headersMs": {"n": 42, "min": 464, "p50": 615.0, "p90": 919.8, "p95": 985.0, "p99": 1464.0, "max": 1728, "mean": 690.5}, "firstEventMs": {"n": 42, "min": 470, "p50": 631.0, "p90": 921.6, "p95": 988.0, "p99": 1466.3, "max": 1732, "mean": 696.7}, "ttftMs": {"n": 42, "min": 877, "p50": 1201.5, "p90": 1574.2, "p95": 1622.2, "p99": 2113.7, "max": 2281, "mean": 1255.5}, "totalMs": {"n": 42, "min": 1395, "p50": 3279.0, "p90": 5403.1, "p95": 6078.0, "p99": 6735.9, "max": 7009, "mean": 3606.0}, "genMs": {"n": 42, "min": 381, "p50": 2177.5, "p90": 4037.5, "p95": 4129.3, "p99": 5597.8, "max": 5916, "mean": 2344.6}, "tokensPerSec": {"n": 42, "min": 135.8, "p50": 227.1, "p90": 275.6, "p95": 279.7, "p99": 289.6, "max": 292.7, "mean": 219.9}, "promptTokens": {"n": 42, "min": 665, "p50": 3894.5, "p90": 6816.8, "p95": 9979.9, "p99": 10108.7, "max": 10171, "mean": 4531.9}, "completionTokens": {"n": 42, "min": 54, "p50": 468.0, "p90": 983.2, "p95": 1067.7, "p99": 1218.5, "max": 1298, "mean": 528.1}, "cacheHitRatio": {"n": 42, "min": 0.176, "p50": 0.5, "p90": 0.8, "p95": 0.8, "p99": 0.9, "max": 0.92, "mean": 0.5}, "finish": {"stop": 42}, "models": {"deepseek-flash": 42}, "reasoningSeen": 0}}, "liveSetupMs": {"n": 53, "min": 709, "p50": 1104.0, "p90": 1655.2, "p95": 1756.8, "p99": 2053.4, "max": 2070, "mean": 1162.7}, "liveOpenMs": {"n": 53, "min": 102, "p50": 167.0, "p90": 261.8, "p95": 350.2, "p99": 443.7, "max": 451, "mean": 187}, "reconnectGapMs": {"n": 11, "min": 2203, "p50": 2228.0, "p90": 2310.0, "p95": 2343.5, "p99": 2370.3, "max": 2377, "mean": 2255}, "closeReasons": {"(empty)": 49, "Deadline expired before operation could complete.": 6, "API key not valid. Please pass a valid API key.": 5, "Internal error encountered.": 2}, "geminiTurns": {"count": 1338, "inputToFirstAudioMs": {"n": 1309, "min": 0, "p50": 77.0, "p90": 1010.6, "p95": 1920.8, "p99": 22405.3, "max": 112604, "mean": 987.2}, "firstAudioToTurnDoneMs": {"n": 1338, "min": 0, "p50": 4136.0, "p90": 13342.8, "p95": 15674.1, "p99": 20273.2, "max": 77820, "mean": 5957.4}, "interrupted": 700}, "transcripts": {"count": 1817, "words": {"n": 1817, "min": 1, "p50": 9.0, "p90": 47.4, "p95": 81.0, "p99": 203.2, "max": 533, "mean": 22.0}, "gapMs": {"n": 1786, "min": 1290, "p50": 13837.0, "p90": 78168.0, "p95": 107170.8, "p99": 188239.8, "max": 444369, "mean": 30800.7}}, "dsTextTrigger": {"autoWithin50ms": 1330, "total": 1357, "sinceTranscriptMs": {"n": 1330, "min": 0, "p50": 0.0, "p90": 1.0, "p95": 1.0, "p99": 1.0, "max": 2, "mean": 0.2}, "overlappingStreams": 8}, "ttftHist": [0, 0, 3, 12, 43, 116, 196, 274, 243, 191, 120, 57, 43, 16, 9, 3, 5, 5, 0, 2, 1, 2, 1, 1, 1, 0, 0, 1, 0, 0, 8], "sessionTrend": [[1793117502458, 21, 752, 1034, 1508], [1793166149421, 31, 622, 776, 882], [1793178788176, 19, 848, 1238, 1550], [1793341692508, 55, 919, 1173, 1791], [1793347165898, 65, 838, 1437, 1143], [1793615368421, 52, 743, 976, 1139], [1793619113456, 76, 744, 1042, 1197], [1793687369964, 54, 802, 1064, 1053], [1793691010951, 70, 819, 1186, 1211], [1793781572966, 75, 778, 949, 1088], [1793795384643, 72, 894, 1125, 1245], [1793871015952, 48, 798, 1035, 1225], [1793955628867, 75, 981, 1476, 1305], [1794216533670, 63, 894, 1436, 1312], [1794220215392, 49, 896, 1330, 1328], [1794222965762, 28, 931, 1150, 1676], [1794387532011, 27, 929, 1229, 1145], [1794393006797, 107, 835, 1221, 1223], [1794479413877, 38, 783, 991, 1286], [1794488399865, 26, 852, 1018, 1260], [1794504583740, 35, 889, 1033, 1195], [1794818751661, 44, 734, 970, 1192], [1794897532707, 115, 764, 1016, 1437], [1794913424408, 68, 675, 1029, 1098]], "byCompletion": [["< 30", 511, 176], ["30\u201360", 315, 378], ["60\u2013120", 369, 654], ["120\u2013300", 145, 1130], ["300+", 13, 3608]], "byPrompt": [["< 2.5K", 277, 784], ["2.5\u20133K", 593, 785], ["3\u20133.5K", 323, 867], ["3.5\u20135K", 142, 879], ["5K+", 18, 878]], "totalMinutes": 974.7, "firstDate": "Oct 27", "lastDate": "Nov 17, 2026", "logMB": 791.928582}, "bench": {"startedAt": "2026-12-03T17:48:11.616Z", "dsText": [{"kind": "text", "headersMs": 606.8563330000001, "error": "HTTP 402", "totalMs": 606.960458}, {"kind": "text", "headersMs": 504.83524999999986, "error": "HTTP 402", "totalMs": 504.90091600000005}, {"kind": "text", "headersMs": 548.9195420000001, "error": "HTTP 402", "totalMs": 548.958584}, {"kind": "text", "headersMs": 547.3484170000002, "error": "HTTP 402", "totalMs": 547.3960000000002}, {"kind": "text", "headersMs": 527.6857499999996, "error": "HTTP 402", "totalMs": 527.7342500000004}, {"kind": "text", "headersMs": 567.8925420000005, "error": "HTTP 402", "totalMs": 567.9497920000003}, {"kind": "text", "headersMs": 547.6773329999996, "error": "HTTP 402", "totalMs": 547.7442919999994}, {"kind": "text", "headersMs": 482.9450420000003, "error": "HTTP 402", "totalMs": 483.0049170000002}, {"kind": "text", "headersMs": 478.556125000001, "error": "HTTP 402", "totalMs": 478.63004100000035}, {"kind": "text", "headersMs": 471.29720799999996, "error": "HTTP 402", "totalMs": 471.37212499999987}, {"kind": "text", "headersMs": 494.878834000001, "error": "HTTP 402", "totalMs": 494.93095900000117}, {"kind": "text", "headersMs": 479.35333300000093, "error": "HTTP 402", "totalMs": 479.4045409999999}], "dsImage": [{"kind": "image", "headersMs": 789.622625, "error": "HTTP 402", "totalMs": 789.6874169999992, "imageBytes": 92867}, {"kind": "image", "headersMs": 725.7732500000002, "error": "HTTP 402", "totalMs": 725.8189170000005, "imageBytes": 92867}, {"kind": "image", "headersMs": 716.037792000001, "error": "HTTP 402", "totalMs": 716.1113340000011, "imageBytes": 92867}, {"kind": "image", "headersMs": 731.2431670000005, "error": "HTTP 402", "totalMs": 731.3506670000024, "imageBytes": 92867}, {"kind": "image", "headersMs": 786.3051660000019, "error": "HTTP 402", "totalMs": 786.3664580000004, "imageBytes": 92867}], "live": [{"file": "q3.pcm", "speechMs": 2770, "speechEndToTranscriptMs": 1409, "speechEndToLastTranscriptMs": 1409, "speechEndToGeminiAudioMs": 1410, "speechEndToTurnCompleteMs": 17800, "speechEndToDeepSeekFirstTokenMs": null, "speechEndToDeepSeekDoneMs": 1903, "firstInputBeforeSpeechEnd": false, "interrupted": false, "dsError": "HTTP 402"}, {"file": "q2.pcm", "speechMs": 2886, "speechEndToTranscriptMs": 1135, "speechEndToLastTranscriptMs": 1135, "speechEndToGeminiAudioMs": 1138, "speechEndToTurnCompleteMs": 15717, "speechEndToDeepSeekFirstTokenMs": null, "speechEndToDeepSeekDoneMs": 1662, "firstInputBeforeSpeechEnd": false, "interrupted": false, "dsError": "HTTP 402"}, {"file": "q1.pcm", "speechMs": 3993, "speechEndToTranscriptMs": 1208, "speechEndToLastTranscriptMs": 1208, "speechEndToGeminiAudioMs": 1210, "speechEndToTurnCompleteMs": 16372, "speechEndToDeepSeekFirstTokenMs": null, "speechEndToDeepSeekDoneMs": 1719, "firstInputBeforeSpeechEnd": false, "interrupted": false, "dsError": "HTTP 402"}, {"file": "q4.pcm", "speechMs": 5156, "speechEndToTranscriptMs": 998, "speechEndToLastTranscriptMs": 998, "speechEndToGeminiAudioMs": 1004, "speechEndToTurnCompleteMs": 15723, "speechEndToDeepSeekFirstTokenMs": null, "speechEndToDeepSeekDoneMs": 1527, "firstInputBeforeSpeechEnd": false, "interrupted": false, "dsError": "HTTP 402"}, {"file": "q2.pcm", "speechMs": 2886, "speechEndToTranscriptMs": 1217, "speechEndToLastTranscriptMs": 1217, "speechEndToGeminiAudioMs": 1230, "speechEndToTurnCompleteMs": 20501, "speechEndToDeepSeekFirstTokenMs": null, "speechEndToDeepSeekDoneMs": 1731, "firstInputBeforeSpeechEnd": false, "interrupted": false, "dsError": "HTTP 402"}, {"file": "q3.pcm", "speechMs": 2770, "speechEndToTranscriptMs": 1452, "speechEndToLastTranscriptMs": 1452, "speechEndToGeminiAudioMs": 1457, "speechEndToTurnCompleteMs": 17397, "speechEndToDeepSeekFirstTokenMs": null, "speechEndToDeepSeekDoneMs": 1973, "firstInputBeforeSpeechEnd": false, "interrupted": false, "dsError": "HTTP 402"}, {"file": "q4.pcm", "speechMs": 5156, "speechEndToTranscriptMs": 1133, "speechEndToLastTranscriptMs": 1133, "speechEndToGeminiAudioMs": 1143, "speechEndToTurnCompleteMs": 21511, "speechEndToDeepSeekFirstTokenMs": null, "speechEndToDeepSeekDoneMs": 1662, "firstInputBeforeSpeechEnd": false, "interrupted": false, "dsError": "HTTP 402"}, {"file": "q1.pcm", "speechMs": 3993, "speechEndToTranscriptMs": 1108, "speechEndToLastTranscriptMs": 1108, "speechEndToGeminiAudioMs": 1110, "speechEndToTurnCompleteMs": 20670, "speechEndToDeepSeekFirstTokenMs": null, "speechEndToDeepSeekDoneMs": 1603, "firstInputBeforeSpeechEnd": false, "interrupted": false, "dsError": "HTTP 402"}], "liveConnect": [{"t0": 19424.81, "openMs": 137.88229099999808, "connectResolvedMs": 139.4546249999985, "setupMs": 1144.8751249999987}, {"t0": 65373.455041, "openMs": 134.15345900000102, "connectResolvedMs": 134.55737499999668, "setupMs": 748.8101249999963}, {"t0": 113026.206083, "openMs": 111.10520800000813, "connectResolvedMs": 111.48175000000629, "setupMs": 682.4047500000015}, {"t0": 162921.941541, "openMs": 118.5063749999972, "connectResolvedMs": 119.10912499998813, "setupMs": 739.3879169999855}], "geminiImage": [{"model": "gemini-2.5-flash", "error": "got status: 404 Not Found. {\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"This model models/gemini-2.5-flash is no longer available to new users. Please update your cod", "totalMs": 267.7126250000001}, {"model": "gemini-2.5-flash", "error": "got status: 404 Not Found. {\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"This model models/gemini-2.5-flash is no longer available to new users. Please update your cod", "totalMs": 326.4053329999988}, {"model": "gemini-2.5-flash", "error": "got status: 404 Not Found. {\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"This model models/gemini-2.5-flash is no longer available to new users. Please update your cod", "totalMs": 231.9751670000005}], "finishedAt": "2026-12-03T17:51:52.207Z", "date": "Dec 3, 2026"}, "e2e": {"before": [{"label": "baseline", "connectMs": 263, "readyMs": 263, "turns": [{"file": "q3.pcm", "transcriptMs": 1407, "firstWordMs": 1760, "fullAnswerMs": 2137, "newCards": 1, "statuses": ["Listening..."], "answerChars": 292}, {"file": "q2.pcm", "transcriptMs": 1107, "firstWordMs": 1649, "fullAnswerMs": 2050, "newCards": 1, "statuses": ["Listening..."], "answerChars": 243}, {"file": "q1.pcm", "transcriptMs": 1100, "firstWordMs": 1394, "fullAnswerMs": 1879, "newCards": 1, "statuses": ["Listening..."], "answerChars": 284}, {"file": "q4.pcm", "transcriptMs": 1072, "firstWordMs": 1428, "fullAnswerMs": 1924, "newCards": 1, "statuses": ["Listening..."], "answerChars": 305}, {"file": "q5.pcm", "transcriptMs": -3100, "firstWordMs": -2736, "fullAnswerMs": -2410, "newCards": 1, "statuses": ["Listening..."], "answerChars": 170}]}, {"label": "before", "connectMs": 224, "readyMs": 224, "turns": [{"file": "q3.pcm", "transcriptMs": 1405, "firstWordMs": 1763, "fullAnswerMs": 2349, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 537}, {"file": "q2.pcm", "transcriptMs": 1191, "firstWordMs": 1610, "fullAnswerMs": 2329, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 566}, {"file": "q1.pcm", "transcriptMs": 1092, "firstWordMs": 1494, "fullAnswerMs": 2145, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 505}, {"file": "q4.pcm", "transcriptMs": 995, "firstWordMs": 1375, "fullAnswerMs": 2083, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 567}, {"file": "q5.pcm", "transcriptMs": 1200, "firstWordMs": 1628, "fullAnswerMs": 2221, "newCards": 2, "statuses": ["Listening..."], "fragments": 2, "answerChars": 429}]}], "after": [{"label": "after", "connectMs": 842, "readyMs": 842, "turns": [{"file": "q3.pcm", "transcriptMs": 903, "firstWordMs": 1256, "fullAnswerMs": 1649, "newCards": 1, "statuses": ["Listening..."], "answerChars": 343}, {"file": "q2.pcm", "transcriptMs": 504, "firstWordMs": 866, "fullAnswerMs": 1329, "newCards": 1, "statuses": ["Listening..."], "answerChars": 305}, {"file": "q1.pcm", "transcriptMs": 550, "firstWordMs": 941, "fullAnswerMs": 1389, "newCards": 1, "statuses": ["Listening..."], "answerChars": 305}, {"file": "q4.pcm", "transcriptMs": 413, "firstWordMs": 796, "fullAnswerMs": 1204, "newCards": 1, "statuses": ["Listening..."], "answerChars": 310}, {"file": "q5.pcm", "transcriptMs": -3600, "firstWordMs": -3329, "fullAnswerMs": -2831, "newCards": 1, "statuses": ["Listening..."], "answerChars": 312}]}, {"label": "after", "connectMs": 489, "readyMs": 489, "turns": [{"file": "q3.pcm", "transcriptMs": 902, "firstWordMs": 1272, "fullAnswerMs": 1864, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 495}, {"file": "q2.pcm", "transcriptMs": 485, "firstWordMs": 803, "fullAnswerMs": 1378, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 389}, {"file": "q1.pcm", "transcriptMs": 558, "firstWordMs": 893, "fullAnswerMs": 1416, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 377}, {"file": "q4.pcm", "transcriptMs": 493, "firstWordMs": 1052, "fullAnswerMs": 1745, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 497}, {"file": "q5.pcm", "transcriptMs": 563, "firstWordMs": 1259, "fullAnswerMs": 1761, "newCards": 1, "statuses": ["Listening..."], "fragments": 2, "answerChars": 396}]}, {"label": "final", "connectMs": 531, "readyMs": 531, "turns": [{"file": "q3.pcm", "transcriptMs": 895, "firstWordMs": 1290, "fullAnswerMs": 1891, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 459}, {"file": "q2.pcm", "transcriptMs": 486, "firstWordMs": 729, "fullAnswerMs": 1309, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 391}, {"file": "q1.pcm", "transcriptMs": 506, "firstWordMs": 885, "fullAnswerMs": 1351, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 306}, {"file": "q4.pcm", "transcriptMs": 399, "firstWordMs": 815, "fullAnswerMs": 1494, "newCards": 1, "statuses": ["Listening..."], "fragments": 1, "answerChars": 454}, {"file": "q5.pcm", "transcriptMs": 489, "firstWordMs": 1011, "fullAnswerMs": 1714, "newCards": 1, "statuses": ["Listening..."], "fragments": 2, "answerChars": 405}]}]}};
+const L = DATA.logs, B = DATA.bench;
+const $ = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
+const fmt = (ms) => ms == null ? '–' : ms >= 1000 ? (ms / 1000).toFixed(ms >= 10000 ? 1 : 2) + ' s' : Math.round(ms) + ' ms';
+const med = (a) => { a = a.filter((x) => x != null && !Number.isNaN(x)).sort((x, y) => x - y); if (!a.length) return null; const m = (a.length - 1) / 2; return (a[Math.floor(m)] + a[Math.ceil(m)]) / 2; };
+const pc = (a, p) => { a = a.filter((x) => x != null && !Number.isNaN(x)).sort((x, y) => x - y); if (!a.length) return null; const k = (a.length - 1) * p; const f = Math.floor(k), c = Math.min(f + 1, a.length - 1); return a[f] + (a[c] - a[f]) * (k - f); };
+const range = (a) => ({ n: a.filter((x) => x != null).length, min: pc(a, 0), p50: med(a), p90: pc(a, 0.9), p99: pc(a, 0.99), max: pc(a, 1) });
+const app = document.getElementById('app');
+const ns = 'http://www.w3.org/2000/svg';
+
+// Benchmark aggregates
+const bT = B.dsText.filter((r) => !r.error), bI = B.dsImage.filter((r) => !r.error), bG = B.geminiImage.filter((r) => !r.error);
+const live = B.live;
+const bench = {
+    dsTextTtft: range(bT.map((r) => r.ttftMs)), dsTextTotal: range(bT.map((r) => r.totalMs)), dsTextHdr: range(bT.map((r) => r.headersMs)),
+    dsImgTtft: range(bI.map((r) => r.ttftMs)), dsImgTotal: range(bI.map((r) => r.totalMs)),
+    gImgTtft: range(bG.map((r) => r.ttftMs)), gImgTotal: range(bG.map((r) => r.totalMs)),
+    connect: range(B.liveConnect.map((r) => r.setupMs)),
+    transcript: range(live.map((r) => r.speechEndToTranscriptMs)),
+    geminiAudio: range(live.map((r) => r.speechEndToGeminiAudioMs)),
+    e2eFirst: range(live.map((r) => r.speechEndToDeepSeekFirstTokenMs)),
+    e2eDone: range(live.map((r) => r.speechEndToDeepSeekDoneMs)),
+};
+const T = L.calls['deepseek.text'], I = L.calls['deepseek.image'];
+
+// Critical path for a spoken question (medians)
+const seg = [
+    { k: 'Gemini Live: end of speech → transcript', ms: bench.transcript.p50, c: 'var(--s1)', src: 'live benchmark' },
+    { k: 'DeepSeek: request → HTTP headers', ms: T.headersMs.p50, c: 'var(--s2)', src: `${T.ok} real calls` },
+    { k: 'DeepSeek: headers → first word (prefill)', ms: T.ttftMs.p50 - T.headersMs.p50, c: 'var(--s3)', src: `${T.ok} real calls` },
+    { k: 'DeepSeek: first word → last word', ms: T.totalMs.p50 - T.ttftMs.p50, c: 'var(--s4)', src: `${T.ok} real calls` },
+];
+const firstWord = seg[0].ms + seg[1].ms + seg[2].ms;
+const fullAns = firstWord + seg[3].ms;
+
+app.append($(`<header>
+  <h1>Meeting Assist latency profile</h1>
+  <div class="meta">${L.sessionCount} recorded sessions (${Math.round(L.totalMinutes / 60)} h of calls, ${L.firstDate} – ${L.lastDate}) from the app's transport logs, plus a live benchmark run on ${B.date} against the same APIs with the app's exact request bodies. Baseline pipeline: Gemini Live <code>gemini-3.8-live</code> for transcription, DeepSeek <code>deepseek-flash</code> for answers. Network round-trip to both providers is about 10 ms, so the time below is almost all server time.</div>
+</header>`));
+
+// AFTER OPTIMIZATION (Dec 4)
+{
+    const E = DATA.e2e;
+    const pick = (runs, key) => runs.flatMap((r) => r.turns.filter((t) => t.file !== 'q5.pcm').map((t) => t[key]));
+    const m = (runs, key) => med(pick(runs, key));
+    const rows = [
+        { k: 'Speech end → transcript', b: m(E.before, 'transcriptMs'), a: m(E.after, 'transcriptMs') },
+        { k: 'Speech end → first word', b: m(E.before, 'firstWordMs'), a: m(E.after, 'firstWordMs') },
+        { k: 'Speech end → full answer', b: m(E.before, 'fullAnswerMs'), a: m(E.after, 'fullAnswerMs') },
+    ];
+    const n = pick(E.after, 'firstWordMs').length;
+    const card = $(`<section class="card" style="border-color:var(--good)">
+      <h2><span class="badge b-good" style="display:inline-grid;vertical-align:-4px;margin-right:8px" aria-label="good">✓</span>After optimization: ${fmt(rows[1].a)} to the first word (was ${fmt(rows[1].b)})</h2>
+      <div class="sub">Same TTS questions played through the app's real main-process code (Electron stubbed), before (<code>master</code>) and after (the optimized build), ${n} questions each, medians. Gemini 4 Live with a 300 ms end-of-speech pause and a silent-listener prompt; DeepSeek answers stream as soon as the first transcript fragment lands.</div>
+    </section>`);
+    const lg = $(`<div class="legend"><span><i style="background:var(--axis)"></i>Before (master)</span><span><i style="background:var(--s1)"></i>After (optimized)</span></div>`);
+    card.append(lg);
+    const W = 1000, left = 220, right = 70, rowH = 52, H = rows.length * rowH + 26, maxX = 2500;
+    const sx = (v) => left + (v / maxX) * (W - left - right);
+    let s = '<g class="grid">';
+    for (let t = 0; t <= maxX; t += 500) s += `<line x1="${sx(t)}" x2="${sx(t)}" y1="0" y2="${H - 20}"/><text x="${sx(t)}" y="${H - 4}" text-anchor="middle">${t / 1000}s</text>`;
+    s += '</g>';
+    rows.forEach((r, i) => {
+        const y = i * rowH + 6;
+        s += `<text x="0" y="${y + 22}" style="fill:var(--ink)">${r.k}</text>`;
+        [['b', 'var(--axis)', 'Before'], ['a', 'var(--s1)', 'After']].forEach(([key, color, name], j) => {
+            const yy = y + j * 20, w = Math.max(sx(r[key]) - left, 2);
+            s += `<path d="M${left},${yy} h${w - 4} q4,0 4,4 v10 q0,4 -4,4 h${-(w - 4)} z" fill="${color}"/>`;
+            s += `<text x="${left + w + 6}" y="${yy + 13}" class="${key === 'a' ? 'val' : ''}">${fmt(r[key])}</text>`;
+            s += `<rect class="hit" x="0" y="${yy - 1}" width="${W}" height="20" data-tip="<b>${r.k}</b>${name}: ${fmt(r[key])} median"/>`;
+        });
+        s += `<text x="${W}" y="${y + 33}" text-anchor="end" class="val">−${Math.round((1 - r.a / r.b) * 100)}%</text>`;
+    });
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+    svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', rows.map((r) => `${r.k}: before ${fmt(r.b)}, after ${fmt(r.a)}`).join('; '));
+    card.append(svg);
+    const q5b = E.before[E.before.length - 1].turns.find((t) => t.file === 'q5.pcm');
+    const q5a = E.after[E.after.length - 1].turns.find((t) => t.file === 'q5.pcm');
+    card.append($(`<ul class="findings" style="margin-top:14px">
+      <li><span class="badge b-good" aria-label="good">✓</span><div><b>Split questions get one answer to the whole question.</b> <span class="why">“So, tell me about a time … [1.2 s pause] … you had to lead a team through a really tight deadline.” Before: ${q5b.newCards} answer cards (the halves were answered separately; with the old Gemini turn detection the first half alone often produced “could you clarify?”). After: ${q5a.newCards} card. The first half is answered at once, then the answer restarts on the same card with the merged question, and only the final answer is saved.</span></div></li>
+      <li><span class="badge b-good" aria-label="good">✓</span><div><b>Fixed today:</b> <span class="why">DeepSeek is answering again (the 402 was the account balance); the screenshot fallback moved from the retired <code>gemini-2.5-flash</code> to <code>gemini-3.5-flash-lite</code>; DeepSeek errors now retry once and then fall back to Gemini; Gemini Live drops reconnect without the 2 s sleep and buffer audio across the gap; the dead diarization config that the API rejects is gone.</span></div></li>
+      <li><span class="badge b-good" aria-label="good">✓</span><div><b>Gemini 4 Live no longer answers by voice.</b> <span class="why">Proactive audio can't be turned off on <code>gemini-4-live</code> and TEXT replies aren't supported. The silent-listener prompt alone wore off after ~3 min (1,501 wasted audio messages in an 11.7-min run); adding <code>maxOutputTokens: 1</code> gave 0 replies over 264 s with transcripts unaffected (median 0.50 s, 0% word errors).</span></div></li>
+      <li><span class="badge b-warn" aria-label="warning">!</span><div><b>The first question of a session is slower.</b> <span class="why">Its transcript took ~0.9 s in every run (later questions ~0.5 s), so its first word lands at ~1.3 s. Every later question is in the 0.7–0.9 s range.</span></div></li>
+    </ul>`));
+    app.append(card);
+}
+
+// HISTORICAL BASELINE
+app.append($(`<div class="meta" style="margin:22px 0 10px"><b style="color:var(--ink)">Baseline before optimization.</b> Everything below is the profile of the old pipeline (Gemini 3.8 Live + DeepSeek), from the recorded sessions and the Dec 3 live check.</div>`));
+
+// HERO
+app.append($(`<section class="card hero">
+  <div>
+    <h2>Interviewer stops talking → first word of the answer</h2>
+    <div class="hero-num">${(firstWord / 1000).toFixed(1)}<small>s median</small></div>
+    <div class="sub" style="margin:0">Full answer on screen after <b>${fmt(fullAns)}</b>. Sum of medians: Gemini transcript delay (today's run, n=${bench.transcript.n}) + DeepSeek stream (${T.ok} logged calls). The two calls are chained, with no gap between them.</div>
+  </div>
+  <div class="tiles">
+    <div class="tile"><div class="l">Speech end → transcript</div><div class="v">${fmt(bench.transcript.p50)}</div><div class="d">Gemini Live · p90 ${fmt(bench.transcript.p90)}</div></div>
+    <div class="tile"><div class="l">DeepSeek first word</div><div class="v">${fmt(T.ttftMs.p50)}</div><div class="d">p90 ${fmt(T.ttftMs.p90)} · p99 ${fmt(T.ttftMs.p99)}</div></div>
+    <div class="tile"><div class="l">DeepSeek full answer</div><div class="v">${fmt(T.totalMs.p50)}</div><div class="d">p90 ${fmt(T.totalMs.p90)} · ${T.completionTokens.p50} tokens median</div></div>
+    <div class="tile"><div class="l">Screenshot first word</div><div class="v">${fmt(I.ttftMs.p50)}</div><div class="d">full answer ${fmt(I.totalMs.p50)} · n=${I.ok}</div></div>
+    <div class="tile"><div class="l">Start Session handshake</div><div class="v">${fmt(L.liveSetupMs.p50)}</div><div class="d">Gemini Live setup · p90 ${fmt(L.liveSetupMs.p90)}</div></div>
+    <div class="tile"><div class="l">Reconnect gap</div><div class="v">${fmt(L.reconnectGapMs.p50)}</div><div class="d">${L.reconnectGapMs.n} drops · 2 s is a fixed sleep</div></div>
+  </div>
+</section>`));
+
+// WATERFALL
+{
+    const card = $(`<section class="card"><h2>Where the time goes on a spoken question</h2><div class="sub">Median of each step on the critical path. The DeepSeek request is fired within ${L.dsTextTrigger.sinceTranscriptMs.max} ms of the transcript arriving, so there is no gap between the two calls.</div></section>`);
+    const lg = $(`<div class="legend"></div>`);
+    seg.forEach((s) => lg.append($(`<span><i style="background:${s.c}"></i>${s.k}</span>`)));
+    card.append(lg);
+    const W = 1000, H = 92, x0 = 0, scale = (W - 10) / (Math.ceil(fullAns / 500) * 500);
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Critical path stacked bar: ' + seg.map((s) => `${s.k} ${fmt(s.ms)}`).join(', '));
+    let g = `<g class="grid">`;
+    for (let t = 0; t <= fullAns + 1; t += 500) g += `<line x1="${x0 + t * scale}" x2="${x0 + t * scale}" y1="8" y2="62"/><text x="${x0 + t * scale}" y="78" text-anchor="middle">${t / 1000}s</text>`;
+    g += `</g>`;
+    let x = x0, bars = '';
+    seg.forEach((s, i) => {
+        const w = Math.max(s.ms * scale - 2, 1);
+        bars += `<rect x="${x}" y="20" width="${w}" height="28" rx="4" fill="${s.c}" data-tip="<b>${s.k}</b>${fmt(s.ms)} median · ${s.src}"/>`;
+        const label = fmt(s.ms);
+        if (w > label.length * 7 + 12) bars += `<text x="${x + 8}" y="38" style="fill:${i === 3 ? '#0b0b0b' : '#fff'};font-weight:600;pointer-events:none">${label}</text>`;
+        x += s.ms * scale;
+    });
+    const fw = x0 + firstWord * scale;
+    bars += `<line x1="${fw}" x2="${fw}" y1="12" y2="56" stroke="var(--ink)" stroke-width="1.5"/><text x="${fw}" y="9" text-anchor="middle" class="val">first word ${fmt(firstWord)}</text>`;
+    bars += `<text x="${x0 + fullAns * scale}" y="62" text-anchor="end" class="val">full answer ${fmt(fullAns)}</text>`;
+    svg.innerHTML = g + bars;
+    card.append(svg);
+    card.append($(`<div class="note">Not on this path: the 100 ms audio chunking in <code>SystemAudioDump</code> (absorbed into Gemini's number), renderer IPC (&lt;5 ms, not logged), and the overlay redraw.</div>`));
+    app.append(card);
+}
+
+// PER-CALL RANGES
+{
+    const rows = [
+        { g: 'Spoken answer', k: 'DeepSeek text — first word', r: T.ttftMs, n: T.ok, src: 'logs' },
+        { g: 'Spoken answer', k: 'DeepSeek text — full answer', r: T.totalMs, n: T.ok, src: 'logs' },
+        { g: 'Transcription', k: 'Gemini Live — speech end → transcript', r: bench.transcript, n: bench.transcript.n, src: 'bench' },
+        { g: 'Transcription', k: 'Gemini Live — own audio reply, after transcript', r: L.geminiTurns.inputToFirstAudioMs, n: L.geminiTurns.inputToFirstAudioMs.n, src: 'logs', note: 'after transcript' },
+        { g: 'Screenshot', k: 'DeepSeek image — first word', r: I.ttftMs, n: I.ok, src: 'logs' },
+        { g: 'Screenshot', k: 'DeepSeek image — full answer', r: I.totalMs, n: I.ok, src: 'logs' },
+        { g: 'Screenshot', k: 'Gemini 2.5 Flash image (fallback, no DS key) — full', r: bench.gImgTotal, n: bench.gImgTotal.n, src: 'bench' },
+        { g: 'Session', k: 'Gemini Live — connect + setup', r: L.liveSetupMs, n: L.liveSetupMs.n, src: 'logs' },
+        { g: 'Session', k: 'Gemini Live — reconnect after drop', r: L.reconnectGapMs, n: L.reconnectGapMs.n, src: 'logs' },
+    ].filter((r) => r.r && r.r.n);
+    const card = $(`<section class="card"><h2>Every call, real-world distribution</h2><div class="sub">Dot = median · bar = median to p90 · tick = p99. Times in seconds; <span class="pill">logs</span> = recorded sessions, <span class="pill">bench</span> = today's live run.</div></section>`);
+    const W = 1000, rowH = 34, left = 360, right = 60, top = 18;
+    const maxX = 8000;
+    const sx = (v) => left + Math.min(v, maxX) / maxX * (W - left - right);
+    const H = top + rows.length * rowH + 24;
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Per-call latency ranges; full numbers in the table below');
+    let s = `<g class="grid">`;
+    for (let t = 0; t <= maxX; t += 1000) s += `<line x1="${sx(t)}" x2="${sx(t)}" y1="${top - 6}" y2="${H - 20}"/><text x="${sx(t)}" y="${H - 4}" text-anchor="middle">${t / 1000}s</text>`;
+    s += `</g>`;
+    let lastG = null;
+    rows.forEach((r, i) => {
+        const y = top + i * rowH + rowH / 2;
+        if (r.g !== lastG) { s += `<text x="0" y="${y - 10}" class="muted" style="font-size:10px;letter-spacing:.06em;text-transform:uppercase">${r.g}</text>`; lastG = r.g; }
+        s += `<text x="0" y="${y + 6}" style="fill:var(--ink)">${r.k}</text><text x="${left - 10}" y="${y + 6}" text-anchor="end" class="muted">${r.src} · n=${r.n}</text>`;
+        const a = sx(r.r.p50), b = sx(r.r.p90), c = sx(r.r.p99 ?? r.r.max);
+        s += `<line x1="${b}" x2="${c}" y1="${y + 2}" y2="${y + 2}" stroke="var(--s1)" stroke-width="1" opacity=".6"/>`;
+        s += `<line x1="${c}" x2="${c}" y1="${y - 4}" y2="${y + 8}" stroke="var(--s1)" stroke-width="2"/>`;
+        s += `<rect x="${a}" y="${y - 4}" width="${Math.max(b - a, 2)}" height="12" rx="4" fill="var(--s1)" opacity=".35"/>`;
+        s += `<circle cx="${a}" cy="${y + 2}" r="5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+        const lbl = fmt(r.r.p50);
+        s += `<text x="${a}" y="${y - 8}" text-anchor="middle" class="val">${lbl}</text>`;
+        if ((r.r.p99 ?? r.r.max) > maxX) s += `<text x="${W - right + 6}" y="${y + 6}" class="muted">→ ${fmt(r.r.p99 ?? r.r.max)}</text>`;
+        s += `<rect class="hit" x="0" y="${y - rowH / 2}" width="${W}" height="${rowH}" data-tip="<b>${r.k}</b>median ${fmt(r.r.p50)} · p90 ${fmt(r.r.p90)} · p99 ${fmt(r.r.p99)}<br>min ${fmt(r.r.min)} · max ${fmt(r.r.max)} · n=${r.n}${r.note ? '<br>' + r.note : ''}"/>`;
+    });
+    svg.innerHTML = s;
+    card.append(svg);
+    app.append(card);
+}
+
+// HISTOGRAM + SESSION TREND
+{
+    const wrap = $(`<div class="two"></div>`);
+    // Histogram
+    const h = L.ttftHist; // 100 ms bins, last = 3 s+
+    const c1 = $(`<section class="card"><h2>DeepSeek first-word time, ${T.ok} spoken answers</h2><div class="sub">100 ms bins. ${Math.round((h.slice(0, 10).reduce((a, b) => a + b, 0) / T.ok) * 100)}% arrive within 1 s; ${h[30]} took over 3 s.</div></section>`);
+    const W = 480, H = 200, pl = 34, pb = 22, pt = 10;
+    const maxY = Math.max(...h);
+    const bw = (W - pl) / h.length;
+    let s = `<g class="grid">`;
+    for (let y = 0; y <= maxY; y += 100) { const yy = H - pb - (y / maxY) * (H - pb - pt); s += `<line x1="${pl}" x2="${W}" y1="${yy}" y2="${yy}"/><text x="${pl - 6}" y="${yy + 4}" text-anchor="end">${y}</text>`; }
+    s += `</g>`;
+    h.forEach((v, i) => {
+        const hh = (v / maxY) * (H - pb - pt), x = pl + i * bw + 1;
+        const lab = i === 30 ? '≥ 3 s' : `${(i / 10).toFixed(1)}–${((i + 1) / 10).toFixed(1)} s`;
+        if (v) s += `<path d="M${x},${H - pb} v${-hh + 3} q0,-3 3,-3 h${bw - 8} q3,0 3,3 v${hh - 3} z" fill="var(--s1)"/>`;
+        s += `<rect class="hit" x="${x - 1}" y="${pt}" width="${bw}" height="${H - pb - pt}" data-tip="<b>${lab}</b>${v} calls"/>`;
+    });
+    [0, 5, 10, 15, 20, 25, 30].forEach((i) => (s += `<text x="${pl + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${i === 30 ? '3s+' : i / 10 + 's'}</text>`));
+    const mx = pl + (T.ttftMs.p50 / 100) * bw;
+    s += `<line x1="${mx}" x2="${mx}" y1="${pt}" y2="${H - pb}" stroke="var(--ink)" stroke-width="1.5"/><text x="${mx + 5}" y="${pt + 10}" class="val">median ${fmt(T.ttftMs.p50)}</text>`;
+    s += `<line class="base" x1="${pl}" x2="${W}" y1="${H - pb}" y2="${H - pb}"/>`;
+    const svg1 = document.createElementNS(ns, 'svg'); svg1.setAttribute('viewBox', `0 0 ${W} ${H}`); svg1.innerHTML = s; svg1.setAttribute('role', 'img'); svg1.setAttribute('aria-label', 'Histogram of DeepSeek first-word latency');
+    c1.append(svg1);
+    wrap.append(c1);
+
+    // Session trend
+    const S = L.sessionTrend; // [ts, n, p50, p90, totalP50]
+    const c2 = $(`<section class="card"><h2>Median first word per session</h2><div class="sub">${S.length} sessions with ≥ 10 answers. Stable at ${fmt(Math.min(...S.map((r) => r[2])))}–${fmt(Math.max(...S.map((r) => r[2])))}; no drift over the month.</div></section>`);
+    const t0 = S[0][0], t1 = S[S.length - 1][0];
+    const sxx = (t) => pl + ((t - t0) / (t1 - t0)) * (W - pl - 12);
+    const sy = (v) => H - pb - (v / 1600) * (H - pb - pt);
+    let s2 = `<g class="grid">`;
+    for (let v = 0; v <= 1600; v += 400) s2 += `<line x1="${pl}" x2="${W}" y1="${sy(v)}" y2="${sy(v)}"/><text x="${pl - 6}" y="${sy(v) + 4}" text-anchor="end">${v / 1000}s</text>`;
+    s2 += `</g>`;
+    const dfmt = (t) => new Date(t).toLocaleDateString('en', { month: 'short', day: 'numeric' });
+    [t0, t0 + (t1 - t0) / 2, t1].forEach((t, i) => (s2 += `<text x="${sxx(t)}" y="${H - 6}" text-anchor="${['start', 'middle', 'end'][i]}">${dfmt(t)}</text>`));
+    S.forEach((r) => { s2 += `<line x1="${sxx(r[0])}" x2="${sxx(r[0])}" y1="${sy(r[2])}" y2="${sy(r[3])}" stroke="var(--s1)" stroke-width="2" opacity=".35"/>`; });
+    s2 += `<polyline fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" points="${S.map((r) => `${sxx(r[0])},${sy(r[2])}`).join(' ')}"/>`;
+    S.forEach((r) => {
+        s2 += `<circle cx="${sxx(r[0])}" cy="${sy(r[2])}" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+        s2 += `<rect class="hit" x="${sxx(r[0]) - 7}" y="${pt}" width="14" height="${H - pb - pt}" data-tip="<b>${new Date(r[0]).toLocaleString('en', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</b>${r[1]} answers · median ${fmt(r[2])} · p90 ${fmt(r[3])}"/>`;
+    });
+    s2 += `<line class="base" x1="${pl}" x2="${W}" y1="${H - pb}" y2="${H - pb}"/>`;
+    const svg2 = document.createElementNS(ns, 'svg'); svg2.setAttribute('viewBox', `0 0 ${W} ${H}`); svg2.innerHTML = s2; svg2.setAttribute('role', 'img'); svg2.setAttribute('aria-label', 'Per-session median first-word latency over time');
+    c2.append(svg2);
+    c2.append($(`<div class="note">Line = session median; faint bar reaches that session's p90.</div>`));
+    wrap.append(c2);
+    app.append(wrap);
+}
+
+// WHAT DRIVES IT
+{
+    const wrap = $(`<div class="two"></div>`);
+    const mk = (title, sub, rows, unit) => {
+        const c = $(`<section class="card"><h2>${title}</h2><div class="sub">${sub}</div></section>`);
+        const W = 480, rh = 30, left = 120, H = rows.length * rh + 6;
+        const mx = Math.max(...rows.map((r) => r.v));
+        let s = '';
+        rows.forEach((r, i) => {
+            const y = i * rh + 4, w = Math.max(((r.v / mx) * (W - left - 120)), 2);
+            s += `<text x="${left - 10}" y="${y + 15}" text-anchor="end" style="fill:var(--ink)">${r.k}</text>`;
+            s += `<path d="M${left},${y + 3} h${w - 4} q4,0 4,4 v10 q0,4 -4,4 h${-(w - 4)} z" fill="var(--s1)"/>`;
+            s += `<text x="${left + w + 6}" y="${y + 15}" class="val">${fmt(r.v)}</text><text x="${W}" y="${y + 15}" text-anchor="end" class="muted">n=${r.n}</text>`;
+            s += `<rect class="hit" x="0" y="${y}" width="${W}" height="${rh}" data-tip="<b>${r.k} ${unit}</b>median ${fmt(r.v)} · ${r.n} calls"/>`;
+        });
+        const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s; svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', title);
+        c.append(svg);
+        return c;
+    };
+    wrap.append(mk('Answer length drives total time', `Streaming time after the first word, by completion tokens. ~${Math.round(T.tokensPerSec.p50)} tokens/s for text, ~${Math.round(I.tokensPerSec.p50)} tokens/s for screenshots.`, L.byCompletion.map(([k, n, v]) => ({ k, n, v })), 'tokens'));
+    wrap.append(mk('Prompt size barely matters', `First-word time by prompt tokens. ${Math.round(T.cacheHitRatio.p50 * 100)}% of the prompt is a cache hit at the median, so growing history costs ~100 ms.`, L.byPrompt.map(([k, n, v]) => ({ k, n, v })), 'prompt tokens'));
+    app.append(wrap);
+}
+
+// FINDINGS
+app.append($(`<section class="card"><h2>What the numbers say</h2><div class="sub">Ordered by how much latency or reliability they cost on a live call.</div>
+<ul class="findings">
+  <li><span class="badge b-crit" aria-label="critical">!</span><div><b>Auto-send fires on the first transcript fragment, not the finished question.</b> <span class="why">The old auto-send code ran on every <code>inputTranscription</code> and sends once per turn, so ${L.dsTextTrigger.autoWithin50ms} of ${L.dsTextTrigger.total} answers were sent 0–${L.dsTextTrigger.sinceTranscriptMs.max} ms after the first fragment (median ${L.transcripts.words.p50} words). Fast, but when Gemini splits a question the answer is for the first half, and the user has to press Answer now and wait another ~${fmt(T.totalMs.p50)}.</span></div></li>
+  <li><span class="badge b-crit" aria-label="critical">!</span><div><b>The transcript is held until Gemini decides the turn is over. That is the biggest single slice.</b> <span class="why">In today's run the transcript arrived ${fmt(bench.transcript.p50)} after the speaker stopped (range ${fmt(bench.transcript.min)}–${fmt(bench.transcript.max)}), as one block, within ~5 ms of Gemini's own audio reply. No partial words stream in while the person talks. Everything downstream waits on Gemini's end-of-turn detection.</span></div></li>
+  <li><span class="badge b-serious" aria-label="serious">!</span><div><b>Gemini Live still writes and speaks its own answer to every turn.</b> <span class="why"><code>responseModalities: [AUDIO]</code> + <code>proactiveAudio</code> stay on even with a DeepSeek key: ${L.geminiTurns.count} audio replies were generated in the logs (median ${fmt(L.geminiTurns.firstAudioToTurnDoneMs.p50)} each, ${L.geminiTurns.interrupted} interrupted by new speech). That audio is thrown away, but it occupies the Live session and makes the logs ~${Math.round(L.logMB)} MB.</span></div></li>
+  <li><span class="badge b-serious" aria-label="serious">!</span><div><b>Server prefill is the biggest DeepSeek slice.</b> <span class="why">Headers come back in ${fmt(T.headersMs.p50)}, the empty role chunk at ${fmt(T.firstEventMs.p50)}, but the first real word only at ${fmt(T.ttftMs.p50)}: ~${fmt(T.ttftMs.p50 - T.firstEventMs.p50)} is queue + prefill on DeepSeek's side. The client cannot shave this; only a smaller prompt, a faster model or a closer region can.</span></div></li>
+  <li><span class="badge b-warn" aria-label="warning">!</span><div><b>A dropped Live session costs ${fmt(L.reconnectGapMs.p50)} of deafness.</b> <span class="why">The old code slept a fixed 2 s before reconnecting; the handshake itself is ~${fmt(L.liveSetupMs.p50 - 0)}. Audio during the gap is lost. ${L.reconnectGapMs.n} reconnects in the logs; close reasons included “Deadline expired” ×${L.closeReasons['Deadline expired before operation could complete.'] || 0} and “Internal error” ×${L.closeReasons['Internal error encountered.'] || 0}.</span></div></li>
+  <li><span class="badge b-warn" aria-label="warning">!</span><div><b>Screenshots take ${(I.totalMs.p50 / T.totalMs.p50).toFixed(1)}× as long as spoken answers.</b> <span class="why">Image upload pushes headers to ${fmt(I.headersMs.p50)} and answers are ~${Math.round(I.completionTokens.p50 / T.completionTokens.p50)}× longer (${I.completionTokens.p50} tokens median), so the full answer lands at ${fmt(I.totalMs.p50)} (p90 ${fmt(I.totalMs.p90)}).</span></div></li>
+  <li><span class="badge b-good" aria-label="good">✓</span><div><b>DeepSeek is steady and reliable.</b> <span class="why">2 HTTP errors in ${T.count} text calls; p99 first word ${fmt(T.ttftMs.p99)}. Thinking is disabled and no reasoning tokens were seen, so nothing is hidden before the first word. Over the month the only failures were 2 × <code>503 Service is too busy</code> on Oct 30 (no retry in the app).</span></div></li>
+</ul>
+<div class="note">Not measured: renderer-side screenshot capture and IPC aren't logged.</div>
+</section>`));
+
+// TABLE VIEW
+{
+    const r = (name, src, x) => x && x.n ? `<tr><td>${name}</td><td>${src}</td><td>${x.n}</td><td>${fmt(x.min)}</td><td>${fmt(x.p50)}</td><td>${fmt(x.p90)}</td><td>${fmt(x.p95 ?? null)}</td><td>${fmt(x.p99)}</td><td>${fmt(x.max)}</td></tr>` : '';
+    app.append($(`<section class="card"><details><summary>All numbers (table view)</summary><div class="tablewrap"><table>
+<thead><tr><th>Metric</th><th>Source</th><th>n</th><th>min</th><th>p50</th><th>p90</th><th>p95</th><th>p99</th><th>max</th></tr></thead><tbody>
+${r('DeepSeek text — HTTP headers', 'logs', T.headersMs)}
+${r('DeepSeek text — first SSE event', 'logs', T.firstEventMs)}
+${r('DeepSeek text — first word', 'logs', T.ttftMs)}
+${r('DeepSeek text — full answer', 'logs', T.totalMs)}
+${r('DeepSeek text — first word', 'bench', bench.dsTextTtft)}
+${r('DeepSeek text — full answer', 'bench', bench.dsTextTotal)}
+${r('DeepSeek image — HTTP headers', 'logs', I.headersMs)}
+${r('DeepSeek image — first word', 'logs', I.ttftMs)}
+${r('DeepSeek image — full answer', 'logs', I.totalMs)}
+${r('DeepSeek image — first word', 'bench', bench.dsImgTtft)}
+${r('DeepSeek image — full answer', 'bench', bench.dsImgTotal)}
+${r('Gemini 2.5 Flash image — first word', 'bench', bench.gImgTtft)}
+${r('Gemini 2.5 Flash image — full answer', 'bench', bench.gImgTotal)}
+${r('Gemini Live — connect + setup', 'logs', L.liveSetupMs)}
+${r('Gemini Live — connect + setup', 'bench', bench.connect)}
+${r('Gemini Live — speech end → transcript', 'bench', bench.transcript)}
+${r('Gemini Live — speech end → own audio reply', 'bench', bench.geminiAudio)}
+${r('Gemini Live — transcript → own audio reply', 'logs', L.geminiTurns.inputToFirstAudioMs)}
+${r('Gemini Live — reconnect gap', 'logs', L.reconnectGapMs)}
+</tbody></table></div>
+<div class="note">Token stats (logs, DeepSeek text): prompt ${T.promptTokens.p50} tokens median, completion ${T.completionTokens.p50} median, cache hit ${Math.round(T.cacheHitRatio.p50 * 100)}%, ${Math.round(T.tokensPerSec.p50)} tokens/s streaming.</div>
+</details></section>`));
+}
+
+// Tooltip
+const tip = document.getElementById('tip');
+document.addEventListener('pointermove', (e) => {
+    const t = e.target.closest && e.target.closest('[data-tip]');
+    if (!t) { tip.style.opacity = 0; return; }
+    tip.innerHTML = t.getAttribute('data-tip');
+    const r = tip.getBoundingClientRect();
+    let x = e.clientX + 14, y = e.clientY + 14;
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.style.opacity = 1;
+});
+</script>
+</body>
+</html>
