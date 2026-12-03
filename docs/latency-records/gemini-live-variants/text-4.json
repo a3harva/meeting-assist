@@ -1,0 +1,64 @@
+{
+  "variant": "text-4",
+  "model": "gemini-4-live",
+  "setupMs": 1212,
+  "closed": "The requested combination of response modalities (TEXT) is not supported by the model. models/gemini_api_beyond_live_rev26_",
+  "keys": [
+    "setupComplete",
+    "sessionResumptionUpdate"
+  ],
+  "turns": [
+    {
+      "file": "q1.pcm",
+      "fragments": 0,
+      "firstFragment": null,
+      "lastFragment": null,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": null,
+      "interims": 0,
+      "firstModel": null,
+      "turnDone": null,
+      "wer": 1,
+      "text": ""
+    },
+    {
+      "file": "q2.pcm",
+      "fragments": 0,
+      "firstFragment": null,
+      "lastFragment": null,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": null,
+      "interims": 0,
+      "firstModel": null,
+      "turnDone": null,
+      "wer": 1,
+      "text": ""
+    },
+    {
+      "file": "q3.pcm",
+      "fragments": 0,
+      "firstFragment": null,
+      "lastFragment": null,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": null,
+      "interims": 0,
+      "firstModel": null,
+      "turnDone": null,
+      "wer": 1,
+      "text": ""
+    },
+    {
+      "file": "q4.pcm",
+      "fragments": 0,
+      "firstFragment": null,
+      "lastFragment": null,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": null,
+      "interims": 0,
+      "firstModel": null,
+      "turnDone": null,
+      "wer": 1,
+      "text": ""
+    }
+  ]
+}

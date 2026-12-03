@@ -1,0 +1,264 @@
+{
+  "startedAt": "2026-12-03T17:48:11.616Z",
+  "dsText": [
+    {
+      "kind": "text",
+      "headersMs": 606.8563330000001,
+      "error": "HTTP 402",
+      "totalMs": 606.960458
+    },
+    {
+      "kind": "text",
+      "headersMs": 504.83524999999986,
+      "error": "HTTP 402",
+      "totalMs": 504.90091600000005
+    },
+    {
+      "kind": "text",
+      "headersMs": 548.9195420000001,
+      "error": "HTTP 402",
+      "totalMs": 548.958584
+    },
+    {
+      "kind": "text",
+      "headersMs": 547.3484170000002,
+      "error": "HTTP 402",
+      "totalMs": 547.3960000000002
+    },
+    {
+      "kind": "text",
+      "headersMs": 527.6857499999996,
+      "error": "HTTP 402",
+      "totalMs": 527.7342500000004
+    },
+    {
+      "kind": "text",
+      "headersMs": 567.8925420000005,
+      "error": "HTTP 402",
+      "totalMs": 567.9497920000003
+    },
+    {
+      "kind": "text",
+      "headersMs": 547.6773329999996,
+      "error": "HTTP 402",
+      "totalMs": 547.7442919999994
+    },
+    {
+      "kind": "text",
+      "headersMs": 482.9450420000003,
+      "error": "HTTP 402",
+      "totalMs": 483.0049170000002
+    },
+    {
+      "kind": "text",
+      "headersMs": 478.556125000001,
+      "error": "HTTP 402",
+      "totalMs": 478.63004100000035
+    },
+    {
+      "kind": "text",
+      "headersMs": 471.29720799999996,
+      "error": "HTTP 402",
+      "totalMs": 471.37212499999987
+    },
+    {
+      "kind": "text",
+      "headersMs": 494.878834000001,
+      "error": "HTTP 402",
+      "totalMs": 494.93095900000117
+    },
+    {
+      "kind": "text",
+      "headersMs": 479.35333300000093,
+      "error": "HTTP 402",
+      "totalMs": 479.4045409999999
+    }
+  ],
+  "dsImage": [
+    {
+      "kind": "image",
+      "headersMs": 789.622625,
+      "error": "HTTP 402",
+      "totalMs": 789.6874169999992,
+      "imageBytes": 92867
+    },
+    {
+      "kind": "image",
+      "headersMs": 725.7732500000002,
+      "error": "HTTP 402",
+      "totalMs": 725.8189170000005,
+      "imageBytes": 92867
+    },
+    {
+      "kind": "image",
+      "headersMs": 716.037792000001,
+      "error": "HTTP 402",
+      "totalMs": 716.1113340000011,
+      "imageBytes": 92867
+    },
+    {
+      "kind": "image",
+      "headersMs": 731.2431670000005,
+      "error": "HTTP 402",
+      "totalMs": 731.3506670000024,
+      "imageBytes": 92867
+    },
+    {
+      "kind": "image",
+      "headersMs": 786.3051660000019,
+      "error": "HTTP 402",
+      "totalMs": 786.3664580000004,
+      "imageBytes": 92867
+    }
+  ],
+  "live": [
+    {
+      "file": "q3.pcm",
+      "speechMs": 2770,
+      "speechEndToTranscriptMs": 1409,
+      "speechEndToLastTranscriptMs": 1409,
+      "speechEndToGeminiAudioMs": 1410,
+      "speechEndToTurnCompleteMs": 17800,
+      "speechEndToDeepSeekFirstTokenMs": null,
+      "speechEndToDeepSeekDoneMs": 1903,
+      "firstInputBeforeSpeechEnd": false,
+      "interrupted": false,
+      "dsError": "HTTP 402"
+    },
+    {
+      "file": "q2.pcm",
+      "speechMs": 2886,
+      "speechEndToTranscriptMs": 1135,
+      "speechEndToLastTranscriptMs": 1135,
+      "speechEndToGeminiAudioMs": 1138,
+      "speechEndToTurnCompleteMs": 15717,
+      "speechEndToDeepSeekFirstTokenMs": null,
+      "speechEndToDeepSeekDoneMs": 1662,
+      "firstInputBeforeSpeechEnd": false,
+      "interrupted": false,
+      "dsError": "HTTP 402"
+    },
+    {
+      "file": "q1.pcm",
+      "speechMs": 3993,
+      "speechEndToTranscriptMs": 1208,
+      "speechEndToLastTranscriptMs": 1208,
+      "speechEndToGeminiAudioMs": 1210,
+      "speechEndToTurnCompleteMs": 16372,
+      "speechEndToDeepSeekFirstTokenMs": null,
+      "speechEndToDeepSeekDoneMs": 1719,
+      "firstInputBeforeSpeechEnd": false,
+      "interrupted": false,
+      "dsError": "HTTP 402"
+    },
+    {
+      "file": "q4.pcm",
+      "speechMs": 5156,
+      "speechEndToTranscriptMs": 998,
+      "speechEndToLastTranscriptMs": 998,
+      "speechEndToGeminiAudioMs": 1004,
+      "speechEndToTurnCompleteMs": 15723,
+      "speechEndToDeepSeekFirstTokenMs": null,
+      "speechEndToDeepSeekDoneMs": 1527,
+      "firstInputBeforeSpeechEnd": false,
+      "interrupted": false,
+      "dsError": "HTTP 402"
+    },
+    {
+      "file": "q2.pcm",
+      "speechMs": 2886,
+      "speechEndToTranscriptMs": 1217,
+      "speechEndToLastTranscriptMs": 1217,
+      "speechEndToGeminiAudioMs": 1230,
+      "speechEndToTurnCompleteMs": 20501,
+      "speechEndToDeepSeekFirstTokenMs": null,
+      "speechEndToDeepSeekDoneMs": 1731,
+      "firstInputBeforeSpeechEnd": false,
+      "interrupted": false,
+      "dsError": "HTTP 402"
+    },
+    {
+      "file": "q3.pcm",
+      "speechMs": 2770,
+      "speechEndToTranscriptMs": 1452,
+      "speechEndToLastTranscriptMs": 1452,
+      "speechEndToGeminiAudioMs": 1457,
+      "speechEndToTurnCompleteMs": 17397,
+      "speechEndToDeepSeekFirstTokenMs": null,
+      "speechEndToDeepSeekDoneMs": 1973,
+      "firstInputBeforeSpeechEnd": false,
+      "interrupted": false,
+      "dsError": "HTTP 402"
+    },
+    {
+      "file": "q4.pcm",
+      "speechMs": 5156,
+      "speechEndToTranscriptMs": 1133,
+      "speechEndToLastTranscriptMs": 1133,
+      "speechEndToGeminiAudioMs": 1143,
+      "speechEndToTurnCompleteMs": 21511,
+      "speechEndToDeepSeekFirstTokenMs": null,
+      "speechEndToDeepSeekDoneMs": 1662,
+      "firstInputBeforeSpeechEnd": false,
+      "interrupted": false,
+      "dsError": "HTTP 402"
+    },
+    {
+      "file": "q1.pcm",
+      "speechMs": 3993,
+      "speechEndToTranscriptMs": 1108,
+      "speechEndToLastTranscriptMs": 1108,
+      "speechEndToGeminiAudioMs": 1110,
+      "speechEndToTurnCompleteMs": 20670,
+      "speechEndToDeepSeekFirstTokenMs": null,
+      "speechEndToDeepSeekDoneMs": 1603,
+      "firstInputBeforeSpeechEnd": false,
+      "interrupted": false,
+      "dsError": "HTTP 402"
+    }
+  ],
+  "liveConnect": [
+    {
+      "t0": 19424.81,
+      "openMs": 137.88229099999808,
+      "connectResolvedMs": 139.4546249999985,
+      "setupMs": 1144.8751249999987
+    },
+    {
+      "t0": 65373.455041,
+      "openMs": 134.15345900000102,
+      "connectResolvedMs": 134.55737499999668,
+      "setupMs": 748.8101249999963
+    },
+    {
+      "t0": 113026.206083,
+      "openMs": 111.10520800000813,
+      "connectResolvedMs": 111.48175000000629,
+      "setupMs": 682.4047500000015
+    },
+    {
+      "t0": 162921.941541,
+      "openMs": 118.5063749999972,
+      "connectResolvedMs": 119.10912499998813,
+      "setupMs": 739.3879169999855
+    }
+  ],
+  "geminiImage": [
+    {
+      "model": "gemini-2.5-flash",
+      "error": "got status: 404 Not Found. {\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"This model models/gemini-2.5-flash is no longer available to new users. Please update your cod",
+      "totalMs": 267.7126250000001
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "error": "got status: 404 Not Found. {\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"This model models/gemini-2.5-flash is no longer available to new users. Please update your cod",
+      "totalMs": 326.4053329999988
+    },
+    {
+      "model": "gemini-2.5-flash",
+      "error": "got status: 404 Not Found. {\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"This model models/gemini-2.5-flash is no longer available to new users. Please update your cod",
+      "totalMs": 231.9751670000005
+    }
+  ],
+  "finishedAt": "2026-12-03T17:51:52.207Z"
+}

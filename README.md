@@ -11,9 +11,46 @@ A desktop overlay for live calls. Meeting Assist transcribes what the other pers
 2. Each transcript fragment goes to **DeepSeek** (`deepseek-flash`) together with the recent transcript and the answers already on screen. DeepSeek either writes an answer or decides there is nothing to answer (filler, your own speech, an unfinished question), in which case nothing is shown.
 3. The answer streams into the overlay: a bold first line you can say right away, then a few short talking points grounded in your résumé or notes.
 
-Measured end to end: about 0.9 s from the end of a question to the first word on screen, and 1.4 s to the full answer. See [docs/latency-plan.md](docs/latency-plan.md) and [docs/latency-profile.html](docs/latency-profile.html).
-
 Without `DS_API_KEY`, Gemini Live answers by voice instead, and its words are shown.
+
+## Latency
+
+From the moment the other person stops talking, the first word of the answer appears in about 0.9 s and the full answer in about 1.4 s. Medians, measured with the same recorded questions played through the app's real code against the live APIs, before and after the latency work:
+
+| Step                              | Before | After  | Change |
+| --------------------------------- | ------ | ------ | ------ |
+| Speech end → transcript           | 1.10 s | 0.51 s | −54%   |
+| Speech end → first word on screen | 1.55 s | 0.89 s | −43%   |
+| Speech end → full answer          | 2.11 s | 1.40 s | −34%   |
+
+What changed: Gemini 4 Live with a 300 ms end-of-speech pause instead of about a second, a silent-listener setup so Gemini only transcribes, DeepSeek answering from the first transcript fragment, and reconnects without a fixed 2 s wait.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/latency-comparison-dark.png">
+  <img alt="Before vs after: speech end to transcript, first word and full answer" src="docs/images/latency-comparison-light.png">
+</picture>
+
+The baseline (before), from 60 recorded calls and 1,353 spoken answers. Most of the time went to waiting for Gemini's transcript:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/latency-breakdown-dark.png">
+  <img alt="Baseline: 2.0 s median to the first word, split into transcript, network, prefill and streaming" src="docs/images/latency-breakdown-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/latency-perCall-dark.png">
+  <img alt="Distribution of every call type in the recorded sessions" src="docs/images/latency-perCall-light.png">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/latency-distribution-dark.png">
+  <img alt="DeepSeek first-word histogram and per-session medians" src="docs/images/latency-distribution-light.png">
+</picture>
+
+- Raw records, methods and how to reproduce them: [docs/latency-records](docs/latency-records/README.md)
+- The plan, the measured options and what shipped: [docs/latency-plan.md](docs/latency-plan.md)
+- The interactive version of these charts: `docs/latency-profile.html` (open it locally in a browser)
+- Analyze your own calls: `node scripts/analyze-session.js` (see "Your data" below)
 
 ## Setup
 

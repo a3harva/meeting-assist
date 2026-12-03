@@ -1,0 +1,194 @@
+{
+  "current": [
+    {
+      "hdr": 250.20045899999997,
+      "ttft": 300.069167,
+      "pt": 545,
+      "ct": 66,
+      "cache": 0,
+      "total": 764.4480000000001
+    },
+    {
+      "hdr": 201.720416,
+      "ttft": 436.63325,
+      "pt": 561,
+      "ct": 64,
+      "cache": 384,
+      "total": 795.495125
+    },
+    {
+      "hdr": 240.1177090000001,
+      "ttft": 381.0439590000001,
+      "pt": 579,
+      "ct": 75,
+      "cache": 384,
+      "total": 788.6794170000001
+    },
+    {
+      "hdr": 202.54820900000004,
+      "ttft": 394.03375000000005,
+      "pt": 592,
+      "ct": 105,
+      "cache": 384,
+      "total": 993.085959
+    },
+    {
+      "hdr": 211.74699999999984,
+      "ttft": 399.054208,
+      "pt": 607,
+      "ct": 1,
+      "cache": 384,
+      "total": 425.01937499999985
+    },
+    {
+      "hdr": 193.57016699999986,
+      "ttft": 307.5437500000003,
+      "pt": 620,
+      "ct": 1,
+      "cache": 384,
+      "total": 379.8003329999997
+    },
+    {
+      "hdr": 196.8050830000002,
+      "ttft": 337.68083300000035,
+      "pt": 636,
+      "ct": 1,
+      "cache": 384,
+      "total": 411.5582919999997
+    },
+    {
+      "hdr": 179.32408299999952,
+      "ttft": 300.16612499999974,
+      "pt": 653,
+      "ct": 67,
+      "cache": 512,
+      "total": 807.5550829999993
+    }
+  ],
+  "warmupCall": {
+    "hdr": 194.91250000000036,
+    "ttft": 256.9087920000002,
+    "pt": 5,
+    "ct": 1,
+    "cache": 0,
+    "total": 259.4377089999998
+  },
+  "hedged": [
+    {
+      "a": 302.10154200000034,
+      "b": 307.76324999999997,
+      "min": 302.10154200000034
+    },
+    {
+      "a": 267.19666700000016,
+      "b": 320.5927500000007,
+      "min": 267.19666700000016
+    },
+    {
+      "a": 253.7597079999996,
+      "b": 257.10604199999943,
+      "min": 253.7597079999996
+    },
+    {
+      "a": 265.2017500000002,
+      "b": 222.40529200000037,
+      "min": 222.40529200000037
+    },
+    {
+      "a": 344.5597909999997,
+      "b": 251.44279199999983,
+      "min": 251.44279199999983
+    },
+    {
+      "a": 265.4840410000015,
+      "b": 368.2136250000003,
+      "min": 265.4840410000015
+    },
+    {
+      "a": 250.70366599999943,
+      "b": 272.7417089999999,
+      "min": 250.70366599999943
+    },
+    {
+      "a": 345.751291999999,
+      "b": 287.9709579999999,
+      "min": 287.9709579999999
+    }
+  ],
+  "gemini": {
+    "gemini-3.8-flash": [
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 400,\\n    \\\"message\\\": \\\"Thinking level MINIMAL is not supported for this model. Please retry with other t"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 400,\\n    \\\"message\\\": \\\"Thinking level MINIMAL is not supported for this model. Please retry with other t"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 400,\\n    \\\"message\\\": \\\"Thinking level MINIMAL is not supported for this model. Please retry with other t"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 400,\\n    \\\"message\\\": \\\"Thinking level MINIMAL is not supported for this model. Please retry with other t"
+      }
+    ],
+    "gemini-3.5-flash-lite": [
+      {
+        "ttft": 3598.094332999999,
+        "total": 3872.4130830000013
+      },
+      {
+        "ttft": 1577.7152080000014,
+        "total": 1799.8371660000012
+      },
+      {
+        "ttft": 4840.430959000001,
+        "total": 5237.018124999999
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 503,\\n    \\\"message\\\": \\\"This model is currently experiencing high demand. Spikes in demand are usually te"
+      }
+    ],
+    "gemini-3.1-flash-lite": [
+      {
+        "ttft": 112406.66812500001,
+        "total": 112607.928791
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 503,\\n    \\\"message\\\": \\\"This model is currently experiencing high demand. Spikes in demand are usually te"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 503,\\n    \\\"message\\\": \\\"This model is currently experiencing high demand. Spikes in demand are usually te"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 503,\\n    \\\"message\\\": \\\"This model is currently experiencing high demand. Spikes in demand are usually te"
+      }
+    ],
+    "gemini-flash-latest": [
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"models/gemini-flash-latest is not found for API version v1, or is not supported f"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"models/gemini-flash-latest is not found for API version v1, or is not supported f"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"models/gemini-flash-latest is not found for API version v1, or is not supported f"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"models/gemini-flash-latest is not found for API version v1, or is not supported f"
+      }
+    ],
+    "gemini-flash-lite-latest": [
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"models/gemini-flash-lite-latest is not found for API version v1, or is not suppor"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"models/gemini-flash-lite-latest is not found for API version v1, or is not suppor"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"models/gemini-flash-lite-latest is not found for API version v1, or is not suppor"
+      },
+      {
+        "err": "{\"error\":{\"message\":\"{\\n  \\\"error\\\": {\\n    \\\"code\\\": 404,\\n    \\\"message\\\": \\\"models/gemini-flash-lite-latest is not found for API version v1, or is not suppor"
+      }
+    ]
+  }
+}

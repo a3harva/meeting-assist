@@ -1,0 +1,71 @@
+{
+  "variant": "vad300-4",
+  "model": "gemini-4-live",
+  "setupMs": 663,
+  "closed": null,
+  "keys": [
+    "setupComplete",
+    "sessionResumptionUpdate",
+    "serverContent",
+    "sc.inputTranscription",
+    "sc.modelTurn",
+    "sc.outputTranscription",
+    "sc.generationComplete",
+    "usageMetadata",
+    "sc.turnComplete"
+  ],
+  "turns": [
+    {
+      "file": "q1.pcm",
+      "fragments": 1,
+      "firstFragment": 501,
+      "lastFragment": 501,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": 4501,
+      "interims": 0,
+      "firstModel": 977,
+      "turnDone": 15787,
+      "wer": 0,
+      "text": "Can you tell me about a time you had to debug a really difficult production issue?"
+    },
+    {
+      "file": "q2.pcm",
+      "fragments": 1,
+      "firstFragment": 494,
+      "lastFragment": 494,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": 3391,
+      "interims": 0,
+      "firstModel": 1003,
+      "turnDone": 13852,
+      "wer": 0,
+      "text": "How would you design a rate limiter for a public API?"
+    },
+    {
+      "file": "q3.pcm",
+      "fragments": 1,
+      "firstFragment": 671,
+      "lastFragment": 671,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": 3467,
+      "interims": 0,
+      "firstModel": 1101,
+      "turnDone": 18257,
+      "wer": 0,
+      "text": "What is the difference between a process and a thread?"
+    },
+    {
+      "file": "q4.pcm",
+      "fragments": 1,
+      "firstFragment": 491,
+      "lastFragment": 491,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": 5688,
+      "interims": 0,
+      "firstModel": 904,
+      "turnDone": 18196,
+      "wer": 0.13,
+      "text": "Walk me through how you would scale a retrieval-augmented generation system to millions of documents."
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "variant": "app-4",
+  "error": "Live connection closed before setup completed (code 1007): Invalid JSON payload received. Unknown name \"enableSpeakerDiarization\" at 'setup.input_audio_transcription': Cannot find fi"
+}

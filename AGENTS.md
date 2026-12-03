@@ -42,7 +42,7 @@ Tools:
 
 - `node scripts/analyze-session.js [sessionId] [--timeline]`: latency per request type and an event timeline. Default: newest call.
 - `node scripts/replay-session.js [sessionId]`: replays a real call's transcript through the current prompt and pipeline against the real DeepSeek API. Use it to check prompt or pipeline changes on real calls before shipping them.
-- `docs/latency-plan.md` and `docs/latency-profile.html`: measured baseline and results.
+- `docs/latency-plan.md`, `docs/latency-profile.html` and `docs/latency-records/`: measured baseline, results and the raw benchmark records (README screenshots are in `docs/images/`).
 
 Privacy rules for agents:
 

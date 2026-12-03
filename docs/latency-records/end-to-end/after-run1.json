@@ -1,0 +1,67 @@
+{
+  "label": "after-run1",
+  "connectMs": 842,
+  "readyMs": 842,
+  "turns": [
+    {
+      "file": "q3.pcm",
+      "transcriptMs": 903,
+      "firstWordMs": 1256,
+      "fullAnswerMs": 1649,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 343,
+      "answerStart": "- A **process** is an independent program in execution with its own **memory space, resources, and PID**; a **thread** i"
+    },
+    {
+      "file": "q2.pcm",
+      "transcriptMs": 504,
+      "firstWordMs": 866,
+      "fullAnswerMs": 1329,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 305,
+      "answerStart": "- I'd use a **token bucket** algorithm backed by **Redis** for distributed rate limiting, keyed by API key or IP, with c"
+    },
+    {
+      "file": "q1.pcm",
+      "transcriptMs": 550,
+      "firstWordMs": 941,
+      "fullAnswerMs": 1389,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 305,
+      "answerStart": "- I once diagnosed a **memory leak in a Node.js service** causing intermittent crashes under load\u2014I used **heap snapshot"
+    },
+    {
+      "file": "q4.pcm",
+      "transcriptMs": 413,
+      "firstWordMs": 796,
+      "fullAnswerMs": 1204,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 310,
+      "answerStart": "- I'd use a **vector database** (like Pinecone or pgvector) with **sharded indexes** and **approximate nearest neighbor*"
+    },
+    {
+      "file": "q5.pcm",
+      "transcriptMs": -3600,
+      "firstWordMs": -3329,
+      "fullAnswerMs": -2831,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 312,
+      "answerStart": "- I once led a project to **migrate a monolith to microservices** under a tight deadline\u2014I broke it into phases, priorit"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "label": "after-run2",
+  "connectMs": 489,
+  "readyMs": 489,
+  "turns": [
+    {
+      "file": "q3.pcm",
+      "transcriptMs": 902,
+      "firstWordMs": 1272,
+      "fullAnswerMs": 1864,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 1,
+      "finalTranscript": "What is the difference between a process and a thread?",
+      "answerChars": 495,
+      "answerStart": "**Process vs. Thread:**\n\n- A **process** is an independent program in execution with its **own memory space** (code, dat"
+    },
+    {
+      "file": "q2.pcm",
+      "transcriptMs": 485,
+      "firstWordMs": 803,
+      "fullAnswerMs": 1378,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 1,
+      "finalTranscript": " How would you design a rate limiter for a public API?",
+      "answerChars": 389,
+      "answerStart": "**Rate limiter design:**\n\n- Use the **token bucket algorithm** with **Redis** as a shared store so limits hold across mu"
+    },
+    {
+      "file": "q1.pcm",
+      "transcriptMs": 558,
+      "firstWordMs": 893,
+      "fullAnswerMs": 1416,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 1,
+      "finalTranscript": " Can you tell me about a time you had to debug a really difficult production issue?",
+      "answerChars": 377,
+      "answerStart": "**Example answer (adapt to your experience):**\n\n- \"We had a **memory leak** causing intermittent crashes under load \u2014 I "
+    },
+    {
+      "file": "q4.pcm",
+      "transcriptMs": 493,
+      "firstWordMs": 1052,
+      "fullAnswerMs": 1745,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 1,
+      "finalTranscript": " Walk me through how you would scale a retrieval augmented generation system to millions of documents.",
+      "answerChars": 497,
+      "answerStart": "**Scaling RAG to millions of docs:**\n\n- Use a **vector database** (like Pinecone, Weaviate, or pgvector) with **sharding"
+    },
+    {
+      "file": "q5.pcm",
+      "transcriptMs": 563,
+      "firstWordMs": 1259,
+      "fullAnswerMs": 1761,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 2,
+      "finalTranscript": " Tell me about a time. You had to lead a team through a really tight deadline.",
+      "answerChars": 396,
+      "answerStart": "**Example answer (adapt to your experience):**\n\n- \"We had a **two-week deadline** for a critical release \u2014 I **broke the"
+    }
+  ]
+}

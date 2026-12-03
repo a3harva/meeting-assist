@@ -1,0 +1,67 @@
+{
+  "variant": "silent-4",
+  "model": "gemini-4-live",
+  "setupMs": 1229,
+  "closed": null,
+  "keys": [
+    "setupComplete",
+    "sessionResumptionUpdate",
+    "voiceActivity",
+    "serverContent",
+    "sc.inputTranscription"
+  ],
+  "turns": [
+    {
+      "file": "q1.pcm",
+      "fragments": 1,
+      "firstFragment": 573,
+      "lastFragment": 573,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": 4572,
+      "interims": 0,
+      "firstModel": null,
+      "turnDone": null,
+      "wer": 0,
+      "text": "Can you tell me about a time you had to debug a really difficult production issue?"
+    },
+    {
+      "file": "q2.pcm",
+      "fragments": 1,
+      "firstFragment": 497,
+      "lastFragment": 497,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": 3394,
+      "interims": 0,
+      "firstModel": null,
+      "turnDone": null,
+      "wer": 0,
+      "text": "How would you design a rate limiter for a public API?"
+    },
+    {
+      "file": "q3.pcm",
+      "fragments": 1,
+      "firstFragment": 813,
+      "lastFragment": 813,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": 3613,
+      "interims": 0,
+      "firstModel": null,
+      "turnDone": null,
+      "wer": 0,
+      "text": "What is the difference between a process and a thread?"
+    },
+    {
+      "file": "q4.pcm",
+      "fragments": 1,
+      "firstFragment": 489,
+      "lastFragment": 489,
+      "firstFragmentBeforeEnd": false,
+      "firstFragmentFromStart": 5686,
+      "interims": 0,
+      "firstModel": null,
+      "turnDone": null,
+      "wer": 0,
+      "text": "Walk me through how you would scale a retrieval augmented generation system to millions of documents."
+    }
+  ]
+}

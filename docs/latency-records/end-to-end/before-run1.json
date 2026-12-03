@@ -1,0 +1,67 @@
+{
+  "label": "before-run1",
+  "connectMs": 263,
+  "readyMs": 263,
+  "turns": [
+    {
+      "file": "q3.pcm",
+      "transcriptMs": 1407,
+      "firstWordMs": 1760,
+      "fullAnswerMs": 2137,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 292,
+      "answerStart": "- **Process**: An independent program in execution with its **own memory space**; inter-process communication is slower "
+    },
+    {
+      "file": "q2.pcm",
+      "transcriptMs": 1107,
+      "firstWordMs": 1649,
+      "fullAnswerMs": 2050,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 243,
+      "answerStart": "- I'd start with the **token bucket algorithm** for smooth burst handling, backed by **Redis** for distributed state acr"
+    },
+    {
+      "file": "q1.pcm",
+      "transcriptMs": 1100,
+      "firstWordMs": 1394,
+      "fullAnswerMs": 1879,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 284,
+      "answerStart": "- Sure \u2014 we had a **memory leak** causing pods to crash intermittently under load; I used **heap dumps and profiling** t"
+    },
+    {
+      "file": "q4.pcm",
+      "transcriptMs": 1072,
+      "firstWordMs": 1428,
+      "fullAnswerMs": 1924,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 305,
+      "answerStart": "- I'd use a **vector database with sharding and replication** (like Milvus or Pinecone) plus **hybrid search** combining"
+    },
+    {
+      "file": "q5.pcm",
+      "transcriptMs": -3100,
+      "firstWordMs": -2736,
+      "fullAnswerMs": -2410,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "answerChars": 170,
+      "answerStart": "- Could you clarify which area you'd like \u2014 a **technical challenge**, a **team conflict**, or a **leadership moment**? "
+    }
+  ]
+}

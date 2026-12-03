@@ -1,0 +1,77 @@
+{
+  "label": "after-live-prompt",
+  "connectMs": 911,
+  "readyMs": 912,
+  "turns": [
+    {
+      "file": "q3.pcm",
+      "transcriptMs": 904,
+      "firstWordMs": 1329,
+      "fullAnswerMs": 2021,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 1,
+      "finalTranscript": "What is the difference between a process and a thread?",
+      "answerChars": 543,
+      "answerStart": "**A process is an independent program with its own memory space, while a thread is a unit of execution within a process "
+    },
+    {
+      "file": "q2.pcm",
+      "transcriptMs": 548,
+      "firstWordMs": 1243,
+      "fullAnswerMs": 2169,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 1,
+      "finalTranscript": " How would you design a rate limiter for a public API?",
+      "answerChars": 594,
+      "answerStart": "**A rate limiter caps how many requests a client can make in a time window, typically using a token bucket or sliding wi"
+    },
+    {
+      "file": "q1.pcm",
+      "transcriptMs": 705,
+      "firstWordMs": 1320,
+      "fullAnswerMs": 2078,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 1,
+      "finalTranscript": " Can you tell me about a time you had to debug a really difficult production issue?",
+      "answerChars": 498,
+      "answerStart": "**I once had a service that started throwing intermittent 500s in production, and I traced it to a connection pool exhau"
+    },
+    {
+      "file": "q4.pcm",
+      "transcriptMs": 507,
+      "firstWordMs": 893,
+      "fullAnswerMs": 1907,
+      "newCards": 1,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 1,
+      "finalTranscript": " Walk me through how you would scale a retrieval augmented generation system to millions of documents.",
+      "answerChars": 656,
+      "answerStart": "**I'd scale RAG by splitting it into two pipelines: an offline ingestion pipeline that chunks, embeds and indexes docume"
+    },
+    {
+      "file": "q5.pcm",
+      "transcriptMs": 544,
+      "firstWordMs": 1194,
+      "fullAnswerMs": 2029,
+      "newCards": 2,
+      "statuses": [
+        "Listening..."
+      ],
+      "fragments": 2,
+      "finalTranscript": " Tell me about a time. You had to lead a team through a really tight deadline.",
+      "answerChars": 533,
+      "answerStart": "**I once had to lead a small team to ship a critical release in about half our normal timeline, and we made it by cuttin"
+    }
+  ]
+}
